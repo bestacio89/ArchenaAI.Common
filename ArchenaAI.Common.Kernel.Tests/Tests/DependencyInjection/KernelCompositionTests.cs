@@ -71,9 +71,8 @@ public sealed class KernelCompositionTests
         services.AddArchenaKernel(new ConfigurationBuilder().Build());
 
         services.Where(descriptor => descriptor.ServiceType == typeof(IKernelPipelineBehavior))
-            .Should().NotContain(descriptor =>
-                descriptor.ImplementationType is not null &&
-                descriptor.ImplementationType.FullName ==
+            .Select(descriptor => descriptor.ImplementationType?.FullName)
+            .Should().NotContain(
                 "ArchenaAI.Common.Semantic.Kernel.Pipelines.Behaviours.ValidationBehavior");
     }
 
