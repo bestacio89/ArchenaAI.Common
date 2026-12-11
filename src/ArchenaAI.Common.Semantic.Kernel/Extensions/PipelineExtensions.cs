@@ -1,35 +1,38 @@
-﻿using Microsoft.Extensions.DependencyInjection;
 using ArchenaAI.Common.Semantic.Kernel.Pipelines;
 using ArchenaAI.Common.Semantic.Kernel.Pipelines.Behaviours;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
-namespace ArchenaAI.Common.Semantic.Kernel.Extensions
+namespace ArchenaAI.Common.Semantic.Kernel.Extensions;
+
+/// <summary>
+/// Registers the default semantic-kernel pipeline.
+/// </summary>
+public static class PipelineExtensions
 {
-    public static class PipelineExtensions
+    /// <summary>
+    /// Registers the semantic-kernel behaviors and scoped pipeline executor.
+    /// Behavior registration order defines the outer-to-inner execution order.
+    /// </summary>
+    public static IServiceCollection AddSemanticKernelPipeline(this IServiceCollection services)
     {
-        /// <summary>
-        /// Registers all default Semantic Kernel pipeline behaviors.
-        /// Order is important: first registered = outermost behavior.
-        /// </summary>
-        public static IServiceCollection AddSemanticKernelPipeline(this IServiceCollection services)
-        {
-            // Core behaviors
-            services.AddSingleton<IKernelPipelineBehavior, LoggingBehavior>();
-            services.AddSingleton<IKernelPipelineBehavior, ResilienceBehavior>();
+        ArgumentNullException.ThrowIfNull(services);
 
-            // Memory behaviors
-            services.AddSingleton<IKernelPipelineBehavior, SymbolicMemoryKernelBehavior>();
-            services.AddSingleton<IKernelPipelineBehavior, VectorMemoryKernelBehavior>();
+        services.TryAddEnumerable(
+            ServiceDescriptor.Scoped<IKernelPipelineBehavior, LoggingBehavior>());
+        services.TryAddEnumerable(
+            ServiceDescriptor.Scoped<IKernelPipelineBehavior, ResilienceBehavior>());
+        services.TryAddEnumerable(
+            ServiceDescriptor.Scoped<IKernelPipelineBehavior, SymbolicMemoryKernelBehavior>());
+        services.TryAddEnumerable(
+            ServiceDescriptor.Scoped<IKernelPipelineBehavior, VectorMemoryKernelBehavior>());
+        services.TryAddEnumerable(
+            ServiceDescriptor.Scoped<IKernelPipelineBehavior, RetryBehavior>());
+        services.TryAddEnumerable(
+            ServiceDescriptor.Scoped<IKernelPipelineBehavior, TimeoutBehavior>());
 
-            // Pipeline executor
-            services.AddSingleton<IPipelineExecutor, PipelineExecutor>();
+        services.TryAddScoped<IPipelineExecutor, PipelineExecutor>();
 
-
-            services.AddSingleton<IKernelPipelineBehavior, ValidationBehavior>();
-            services.AddSingleton<IKernelPipelineBehavior, RetryBehavior>();
-            services.AddSingleton<IKernelPipelineBehavior, TimeoutBehavior>();
-
-
-            return services;
-        }
+        return services;
     }
 }

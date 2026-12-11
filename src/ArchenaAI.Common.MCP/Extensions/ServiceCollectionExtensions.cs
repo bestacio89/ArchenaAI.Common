@@ -1,23 +1,30 @@
-﻿using ArchenaAI.Common.MCP.Abstractions;
+using ArchenaAI.Common.MCP.Abstractions;
 using ArchenaAI.Common.MCP.Policies;
 using ArchenaAI.Common.MCP.Tribunals;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
-namespace ArchenaAI.Common.MCP.Extensions
+namespace ArchenaAI.Common.MCP.Extensions;
+
+/// <summary>
+/// Registers the MCP governance services.
+/// </summary>
+public static class ServiceCollectionExtensions
 {
-    public static class ServiceCollectionExtensions
+    /// <summary>
+    /// Registers policy evaluators and the runtime tribunal.
+    /// This registration is independent of semantic-kernel composition.
+    /// </summary>
+    public static IServiceCollection AddArchenaMcp(this IServiceCollection services)
     {
-        /// <summary>
-        /// Registers the MCP governance layer: policy evaluators + the tribunal
-        /// that runs them. Call after AddArchenaKernel().
-        /// </summary>
-        public static IServiceCollection AddArchenaMcp(this IServiceCollection services)
-        {
-            services.AddSingleton<IPolicyEvaluator, CapabilityAuthorizationEvaluator>();
-            services.AddSingleton<IPolicyEvaluator, BoundaryComplianceEvaluator>();
-            services.AddSingleton<RuntimeTribunal>();
+        ArgumentNullException.ThrowIfNull(services);
 
-            return services;
-        }
+        services.TryAddEnumerable(
+            ServiceDescriptor.Singleton<IPolicyEvaluator, CapabilityAuthorizationEvaluator>());
+        services.TryAddEnumerable(
+            ServiceDescriptor.Singleton<IPolicyEvaluator, BoundaryComplianceEvaluator>());
+        services.TryAddSingleton<RuntimeTribunal>();
+
+        return services;
     }
 }

@@ -1,53 +1,55 @@
-﻿using ArchenaAI.Common.Semantic.Kernel.Builders;
-using ArchenaAI.Common.Semantic.Kernel.Extensions;
+using ArchenaAI.Common.Semantic.Kernel.Builders;
+using ArchenaAI.Common.Semantic.Kernel.Configuration;
+using ArchenaAI.Common.Semantic.Kernel.Connectors.LLM;
 using ArchenaAI.Common.Semantic.Kernel.Orchestration;
 using ArchenaAI.Common.Semantic.Kernel.Skills;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Options;
 
-namespace ArchenaAI.Common.Semantic.Kernel.Extensions
+namespace ArchenaAI.Common.Semantic.Kernel.Extensions;
+
+/// <summary>
+/// Registers the ArchenaAI semantic-kernel composition.
+/// </summary>
+public static class ServiceCollectionExtensions
 {
-    public static class ServiceCollectionExtensions
+    /// <summary>
+    /// Registers the semantic kernel, its scoped execution pipeline, memory services,
+    /// default skills, and the supporting LLM connector. Kafka-backed orchestration
+    /// is registered separately by AddSemanticMessaging.
+    /// </summary>
+    public static IServiceCollection AddArchenaKernel(
+        this IServiceCollection services,
+        IConfiguration configuration)
     {
-        /// <summary>
-        /// Registers the entire ArchenaAI Semantic Kernel stack:
-        /// - LLM connectors
-        /// - Memory providers
-        /// - Franz pipeline behaviors
-        /// - SK pipeline behaviors
-        /// - Skill registry + default skills
-        /// - Kernel + orchestrator
-        /// </summary>
-        public static IServiceCollection AddArchenaKernel(
-            this IServiceCollection services,
-            IConfiguration configuration)
-        
-        {
-            // Kernel options from configuration
-            services.Configure<LoopOptions>(configuration.GetSection("Kernel:LoopOptions"));
-            // Franz pipeline
-            services.AddSemanticKernelPipeline();
+        ArgumentNullException.ThrowIfNull(services);
+        ArgumentNullException.ThrowIfNull(configuration);
 
-            // Kernel action pipeline
-            services.AddKernelActionPipeline();
+        services.Configure<LoopOptions>(configuration.GetSection("Kernel:LoopOptions"));
+        services.Configure<KernelOptions>(configuration.GetSection("Kernel"));
 
-            // Memory stack (requires configuration)
-            services.AddKernelMemory(configuration);
+        services.TryAddSingleton<IOptions<IKernelOptions>>(provider =>
+            Options.Create<IKernelOptions>(
+                provider.GetRequiredService<IOptions<KernelOptions>>().Value));
 
-            // Skill registry
-            services.AddSingleton<ISkillRegistry, SkillRegistry>();
+        services.AddHttpClient<LLMConnector>();
+        services.TryAddScoped<ILLMConnector>(provider =>
+            provider.GetRequiredService<LLMConnector>());
 
-            // Default skills
-            services.AddDefaultSkills();
+        services.AddSemanticKernelPipeline();
+        services.AddKernelActionPipeline();
+        services.AddKernelMemory(configuration);
+        services.AddDefaultSkills();
 
-            // Kernel façade
-            services.AddSingleton<IArchenaKernel, ArchenaKernel>();
+        services.TryAddScoped<ISkillRegistry, SkillRegistry>();
+        services.TryAddScoped<IArchenaKernel, ArchenaKernel>();
 
-            // Orchestrator
-            services.AddScoped<ArchenaKernelOrchestrator>();
+        services.TryAddScoped<ArchenaKernelBuilder>();
+        services.TryAddScoped<IArchenaKernelBuilder>(provider =>
+            provider.GetRequiredService<ArchenaKernelBuilder>());
 
-            return services;
-        }
-
+        return services;
     }
 }
