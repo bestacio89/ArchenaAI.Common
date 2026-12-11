@@ -8,8 +8,6 @@
     <PackageVersion Include="Franz.Common.Business" Version="3.0.2" />
     <PackageVersion Include="Franz.Common.DependencyInjection" Version="3.0.2" />
     <PackageVersion Include="Franz.Common.Hosting" Version="3.0.2" />
-    <PackageVersion Include="Franz.Common.Http" Version="3.0.2" />
-    <PackageVersion Include="Franz.Common.Http.Refit" Version="3.0.2" />
     <PackageVersion Include="Franz.Common.Logging" Version="3.0.2" />
     <PackageVersion Include="Franz.Common.Mediator" Version="3.0.2" />
     <PackageVersion Include="Franz.Common.Mediator.Polly" Version="3.0.2" />
