@@ -1,27 +1,28 @@
-﻿using ArchenaAI.Common.Semantic.Kernel.Actions;
-using ArchenaAI.Common.Semantic.Kernel.Planning;
+using ArchenaAI.Common.Semantic.Kernel.Actions;
 using ArchenaAI.Common.Semantic.Kernel.Pipelines;
+using ArchenaAI.Common.Semantic.Kernel.Planning;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
-namespace ArchenaAI.Common.Semantic.Kernel.Extensions
+namespace ArchenaAI.Common.Semantic.Kernel.Extensions;
+
+/// <summary>
+/// Registers action processing in the semantic-kernel pipeline.
+/// </summary>
+public static class KernelPipelineExtensions
 {
     /// <summary>
-    /// DI extensions for wiring Franz-compatible kernel pipeline behaviors.
+    /// Registers the scoped action registry, planner, and action pipeline behavior.
     /// </summary>
-    public static class KernelPipelineExtensions
+    public static IServiceCollection AddKernelActionPipeline(this IServiceCollection services)
     {
-        /// <summary>
-        /// Registers the LLM action pipeline behavior so that any LLM-backed
-        /// skill result is inspected for structured action calls and, if found,
-        /// routed through the ActionRegistry.
-        /// </summary>
-        public static IServiceCollection AddKernelActionPipeline(this IServiceCollection services)
-        {
-            // Planner + behavior
-            services.AddScoped<LLMActionPlanner>();
-            services.AddScoped<IKernelPipelineBehavior, LLMActionPipelineBehavior>();
+        ArgumentNullException.ThrowIfNull(services);
 
-            return services;
-        }
+        services.TryAddScoped<ActionRegistry>();
+        services.TryAddScoped<LLMActionPlanner>();
+        services.TryAddEnumerable(
+            ServiceDescriptor.Scoped<IKernelPipelineBehavior, LLMActionPipelineBehavior>());
+
+        return services;
     }
 }
