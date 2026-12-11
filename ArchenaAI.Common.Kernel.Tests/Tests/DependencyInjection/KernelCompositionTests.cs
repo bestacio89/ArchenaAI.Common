@@ -22,6 +22,7 @@ public sealed class KernelCompositionTests
         var configuration = new ConfigurationBuilder().Build();
 
         services.AddLogging();
+        services.AddSingleton<IConfiguration>(configuration);
         services.AddArchenaKernel(configuration);
 
         using var provider = services.BuildServiceProvider(new ServiceProviderOptions
