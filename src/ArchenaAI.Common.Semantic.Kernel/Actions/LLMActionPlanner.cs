@@ -45,7 +45,7 @@ public sealed class LLMActionPlanner
             caller: "llm",
             correlationId);
 
-        if (!_actions.TryGet(name, out var action))
+        if (!_actions.TryGet(name, out var action) || action is null)
         {
             return $"[Action '{name}' not found]";
         }

@@ -1,5 +1,6 @@
 using ArchenaAI.Common.MCP.Extensions;
 using ArchenaAI.Common.Semantic.Kernel;
+using ArchenaAI.Common.Semantic.Kernel.Configuration;
 using ArchenaAI.Common.Semantic.Kernel.Extensions;
 using ArchenaAI.Common.Semantic.Kernel.Memory.Contracts;
 using ArchenaAI.Common.Semantic.Kernel.Pipelines;
@@ -71,8 +72,8 @@ public sealed class KernelCompositionTests
 
         services.Where(descriptor => descriptor.ServiceType == typeof(IKernelPipelineBehavior))
             .Should().NotContain(descriptor =>
-                descriptor.ImplementationType == typeof(
-                    ArchenaAI.Common.Semantic.Kernel.Pipelines.Behaviours.ValidationBehavior));
+                descriptor.ImplementationType?.FullName ==
+                "ArchenaAI.Common.Semantic.Kernel.Pipelines.Behaviours.ValidationBehavior");
     }
 
     [Fact]
