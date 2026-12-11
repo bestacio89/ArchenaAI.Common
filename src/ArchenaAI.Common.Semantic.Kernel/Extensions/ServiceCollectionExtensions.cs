@@ -1,7 +1,6 @@
 using ArchenaAI.Common.Semantic.Kernel.Builders;
 using ArchenaAI.Common.Semantic.Kernel.Configuration;
 using ArchenaAI.Common.Semantic.Kernel.Connectors.LLM;
-using ArchenaAI.Common.Semantic.Kernel.Extensions;
 using ArchenaAI.Common.Semantic.Kernel.Orchestration;
 using ArchenaAI.Common.Semantic.Kernel.Skills;
 using Microsoft.Extensions.Configuration;
@@ -18,7 +17,8 @@ public static class ServiceCollectionExtensions
 {
     /// <summary>
     /// Registers the semantic kernel, its scoped execution pipeline, memory services,
-    /// default skills, and the supporting LLM connector.
+    /// default skills, and the supporting LLM connector. Kafka-backed orchestration
+    /// is registered separately by AddSemanticMessaging.
     /// </summary>
     public static IServiceCollection AddArchenaKernel(
         this IServiceCollection services,
@@ -45,7 +45,6 @@ public static class ServiceCollectionExtensions
 
         services.TryAddScoped<ISkillRegistry, SkillRegistry>();
         services.TryAddScoped<IArchenaKernel, ArchenaKernel>();
-        services.TryAddScoped<ArchenaKernelOrchestrator>();
 
         services.TryAddScoped<ArchenaKernelBuilder>();
         services.TryAddScoped<IArchenaKernelBuilder>(provider =>

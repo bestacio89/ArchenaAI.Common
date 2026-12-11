@@ -41,6 +41,9 @@ public sealed class KernelCompositionTests
         registry.GetAllDescriptors().Should().Contain(descriptor => descriptor.Name == "reasoning");
         executor.Should().NotBeNull();
         options.Value.Should().NotBeNull();
+        services.Should().NotContain(descriptor =>
+            descriptor.ServiceType == typeof(
+                ArchenaAI.Common.Semantic.Kernel.Orchestration.ArchenaKernelOrchestrator));
     }
 
     [Fact]
