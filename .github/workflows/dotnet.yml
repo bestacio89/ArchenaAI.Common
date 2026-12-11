@@ -15,8 +15,9 @@ concurrency:
 
 jobs:
   build-and-test:
-    name: Restore, build, and test
+    name: Restore, build, and test solution
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -24,19 +25,16 @@ jobs:
       - name: Setup .NET 10 SDK
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: 10.0.x
+          global-json-file: global.json
+
+      - name: Display SDK information
+        run: dotnet --info
 
       - name: Restore solution
         run: dotnet restore ArchenaAI.Common.slnx
 
-      - name: Build kernel
-        run: dotnet build src/ArchenaAI.Common.Semantic.Kernel/ArchenaAI.Common.Semantic.Kernel.csproj --configuration Release --no-restore
+      - name: Build solution
+        run: dotnet build ArchenaAI.Common.slnx --configuration Release --no-restore
 
-      - name: Build runtime
-        run: dotnet build src/ArchenaAI.Common.Semantic.Runtime/ArchenaAI.Common.Semantic.Runtime.csproj --configuration Release --no-restore
-
-      - name: Build MCP governance
-        run: dotnet build src/ArchenaAI.Common.MCP/ArchenaAI.Common.MCP.csproj --configuration Release --no-restore
-
-      - name: Run tests
-        run: dotnet test ArchenaAI.Common.Kernel.Tests/ArchenaAI.Common.Kernel.Tests.csproj --configuration Release --no-restore
+      - name: Run solution tests
+        run: dotnet test ArchenaAI.Common.slnx --configuration Release --no-build --no-restore

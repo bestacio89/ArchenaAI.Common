@@ -1,13 +1,17 @@
-<Solution>
-  <Folder Name="/build/">
+<Solution Description="ArchenaAI.Common — semantic kernel, runtime orchestration, and MCP governance">
+  <Folder Name="/Build/">
+    <File Path="Directory.Packages.props" />
+    <File Path="global.json" />
     <File Path="build/common.targets" />
   </Folder>
 
-  <Folder Name="/src/">
+  <Folder Name="/Source/">
     <Project Path="src/ArchenaAI.Common.Semantic.Kernel/ArchenaAI.Common.Semantic.Kernel.csproj" />
     <Project Path="src/ArchenaAI.Common.Semantic.Runtime/ArchenaAI.Common.Semantic.Runtime.csproj" />
     <Project Path="src/ArchenaAI.Common.MCP/ArchenaAI.Common.MCP.csproj" />
   </Folder>
 
-  <Project Path="ArchenaAI.Common.Kernel.Tests/ArchenaAI.Common.Kernel.Tests.csproj" />
+  <Folder Name="/Tests/">
+    <Project Path="ArchenaAI.Common.Kernel.Tests/ArchenaAI.Common.Kernel.Tests.csproj" />
+  </Folder>
 </Solution>
