@@ -15,13 +15,13 @@ The Runtime rejects unassigned profiles, missing profiles and role mismatches be
 
 ## Concurrency and replay
 
-Claims and transitions are required to be atomic in the durable store and use expected snapshot versions. Lease identifiers bind subsequent transitions to the claim. A stale version, stale lease or duplicate claim must fail without mutation. QA evidence is append-only per gate. Human disposition is single-use and persisted atomically with the terminal/rework transition.
+Claims and transitions are required to be atomic in the durable store and use expected snapshot versions. Lease identifiers bind subsequent transitions to the claim. A stale version, stale lease or duplicate claim must fail without mutation. QA evidence is append-only per gate; rejected evidence is persisted atomically with `ReworkRequired`. Human disposition is single-use and persisted atomically with the terminal/rework transition.
 
-Generic store transitions must not advance tasks into AwaitingAuthority or Completed. Those states require the dedicated QA evidence and human disposition operations.
+Generic store transitions must not advance tasks into `AwaitingAuthority` or `Completed`. Those states require the dedicated QA evidence and human disposition operations. Generic transitions out of `ReconciliationRequired` are forbidden; only an atomic evidence-backed reconciliation operation may resolve that state.
 
 ## Uncertain outcomes
 
-A timeout, process loss or exception after invocation does not prove that no side effect occurred. The Runtime records OutcomeUnknown and requires reconciliation. It must not reset such work to Ready or automatically retry it.
+A timeout, process loss or exception after invocation does not prove that no side effect occurred. The Runtime records `OutcomeUnknown` and requires reconciliation. It must not reset such work to `Ready` or automatically retry it. Reconciliation evidence must be validated by a host-owned `ITaskOutcomeReconciliationValidator` and committed with the state transition through one expected-version store operation. The only permitted outcomes are `SafeToRetry` → `Ready`, `ExecutionCompleted` → `AwaitingQa`, and `ExecutionFailed` → `Failed`. Reconciled execution cannot bypass QA or human QA Authority disposition.
 
 ## Human QA authority
 
