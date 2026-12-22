@@ -153,7 +153,8 @@ public sealed class ExecutionEngineTests
         profiles.Register(TestAgentProfile.Create("backend", AgentRole.BackendDeveloper));
         var executor = new Mock<ITaskAgentExecutor>(MockBehavior.Strict);
         executor.Setup(x => x.ExecuteAsync(contract, It.IsAny<AgentProfile>(), It.IsAny<CancellationToken>()))
-            .ThrowsAsync(new IOException("The downstream acknowledgement was lost."));
+            .Returns(() => ValueTask.FromException<TaskAgentExecutionResult>(
+                new IOException("The downstream acknowledgement was lost.")));
 
         var engine = new ExecutionEngine(store.Object, profiles, executor.Object,
             new TaskExecutionOptions(), new FixedTimeProvider(now));
