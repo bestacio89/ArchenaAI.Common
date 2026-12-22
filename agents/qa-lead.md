@@ -62,7 +62,7 @@ For PR reviews, output only a table with columns ID, Severity, File:line, Findin
 
 For other lifecycle gates, provide a gate-specific evidence record containing gate, reviewed scope, evidence references, findings, residual risks, missing evidence and recommendation. A recommendation is not a human decision.
 
-## Mandatory lifecycle behaviour
+## QA participation
 1. RequirementsAnalysis: challenge ambiguity, completeness, contradiction and testability.
 2. RiskAssessment: identify failure modes, impact, likelihood, detectability and mitigations.
 3. AcceptanceCriteriaReview: challenge measurability, boundaries, negative cases and traceability.

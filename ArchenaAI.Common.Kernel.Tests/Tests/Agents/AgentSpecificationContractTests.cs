@@ -74,6 +74,7 @@ public sealed class AgentSpecificationContractTests
         Regex.IsMatch(frontmatter, @"(?im)^(model|provider|tools|permissionMode|hooks|permissions):")
             .Should()
             .BeFalse($"'{fileName}' must remain provider-neutral and must not declare permissions");
+        frontmatter.Should().Contain("role: " + expectedRole);
     }
 
     [Fact]
