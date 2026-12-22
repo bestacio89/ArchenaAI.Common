@@ -1,42 +1,53 @@
-﻿using System;
 using System.Collections.Concurrent;
-using System.Collections.Generic;
-using System.Threading;
-using System.Threading.Tasks;
 
-namespace ArchenaAI.Common.Semantic.Kernel.Actions
+namespace ArchenaAI.Common.Semantic.Kernel.Actions;
+
+/// <summary>Stores action implementations and exposes metadata discovery.</summary>
+public sealed class ActionRegistry
 {
-    public sealed class ActionRegistry
+    private readonly ConcurrentDictionary<string, IAction> _actions =
+        new(StringComparer.OrdinalIgnoreCase);
+
+    public void Register(IAction action)
     {
-        private readonly ConcurrentDictionary<string, IAction> _actions =
-            new(StringComparer.OrdinalIgnoreCase);
+        ArgumentNullException.ThrowIfNull(action);
+        ArgumentException.ThrowIfNullOrWhiteSpace(action.Name);
+        if (!_actions.TryAdd(action.Name, action))
+            throw new InvalidOperationException($"An action named '{action.Name}' is already registered.");
+    }
 
-        public void Register(IAction action)
-        {
-            if (action == null)
-                throw new ArgumentNullException(nameof(action));
+    public bool TryGetGovernanceDescriptor(string name, out ActionGovernanceDescriptor? descriptor)
+    {
+        descriptor = null;
+        if (string.IsNullOrWhiteSpace(name)
+            || !_actions.TryGetValue(name, out var action)
+            || action is not IGovernedAction governedAction)
+            return false;
 
-            _actions[action.Name] = action;
-        }
+        descriptor = governedAction.Governance;
+        return descriptor is not null;
+    }
 
-        public bool TryGet(string name, out IAction? action)
-            => _actions.TryGetValue(name, out action);
+    public IReadOnlyCollection<ActionDescriptor> DescribeAll() =>
+        _actions.Values.Select(action => action.Descriptor).ToArray();
 
-        public IEnumerable<ActionDescriptor> DescribeAll()
-        {
-            foreach (var a in _actions.Values)
-                yield return a.Descriptor;
-        }
+    /// <summary>Internal invocation surface available only to the friend Runtime assembly.</summary>
+    internal async ValueTask<object?> ExecuteAuthorizedAsync(
+        string name,
+        IActionContext context,
+        ActionExecutionPermit permit,
+        CancellationToken cancellationToken)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(name);
+        ArgumentNullException.ThrowIfNull(context);
+        ArgumentNullException.ThrowIfNull(permit);
+        cancellationToken.ThrowIfCancellationRequested();
 
-        public async Task<object?> ExecuteAsync(
-            string name,
-            IActionContext ctx,
-            CancellationToken ct)
-        {
-            if (!_actions.TryGetValue(name, out var action))
-                throw new KeyNotFoundException($"Action '{name}' not registered.");
+        if (!_actions.TryGetValue(name, out var action))
+            throw new KeyNotFoundException($"Action '{name}' is not registered.");
+        if (action is not IGovernedAction)
+            throw new InvalidOperationException($"Action '{name}' has no governance metadata.");
 
-            return await action.ExecuteAsync(ctx, ct);
-        }
+        return await action.ExecuteAsync(context, cancellationToken).ConfigureAwait(false);
     }
 }

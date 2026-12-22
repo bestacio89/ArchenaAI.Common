@@ -1,241 +1,69 @@
+# ArchenaAI.Common
 
-# **AArchenaAI.Common**\
+A modular .NET 10 foundation for semantic execution, governed tool invocation, agent orchestration, memory and MCP policy enforcement.
 
-*A Modular AI Orchestration & Semantic Computing Foundation for .NET*
+ArchenaAI is designed around deterministic execution boundaries: language models may propose work, but framework-managed side effects are performed only by registered capabilities under an explicit runtime authority.
 
-ArchenaAI.Common is the **core framework layer** powering the **ArchenaAI ecosystem** — a modular, deterministic, and extensible AI architecture designed for:
+## Modules
 
-* Semantic reasoning
-* Orchestration pipelines
-* Agent execution
-* Multi-connector interoperability
-* Memory and vector retrieval
-* Observability
-* Deterministic and reproducible AI workflows
+| Project | Responsibility |
+|---|---|
+| ArchenaAI.Common.Semantic.Kernel | Skills, pipelines, action contracts, action metadata, memory integration and LLM connectors |
+| ArchenaAI.Common.Semantic.Runtime | Trusted execution identity, governed action gateway, audit integration and runtime coordination |
+| ArchenaAI.Common.MCP | Runtime profiles, capabilities, authority contracts, policy evaluators and tribunal |
 
-AArchenaAI is built to provide **Franz-level engineering discipline** for AI systems — with strong boundaries, modular design, and predictable behavior.
+The Runtime project integrates Kernel and MCP. Kernel does not reference MCP, keeping semantic contracts independent from the governance implementation.
 
----
+## Governed action execution
 
-## 🧱 **Architecture Overview**
+Every ArchenaAI-managed action invocation must pass through IActionExecutionGateway. The LLM planner only parses a proposal; it does not resolve or invoke an action directly.
 
-AArchenaAI.Common is structured as a *multi-package ecosystem*:
+The gateway requires:
+- An action registered as IGovernedAction with complete capability and architectural metadata.
+- A trusted host-provided IActionExecutionIdentityResolver.
+- A current authority token issued to the resolved actor.
+- A runtime profile that allows the requested capability.
+- The mandatory MCP capability authorization evaluator.
+- Revocation validation for revocable authority tokens.
+- Valid human approval evidence when action metadata or capability constraints require it.
+- A successful pre-execution audit write.
 
-```
-AArchenaAI.Common/
-│
-├── src/
-│   ├── ArchenaAI.Common.Semantic.Kernel/      ← Core semantic kernel
-│   ├── ArchenaAI.Common.Semantic.Runtime/     ← (Coming soon) Execution engine
-│   ├── ArchenaAI.Common.Semantic.Connectors/  ← (Coming soon) OpenAI, Azure, FS...
-│   ├── ArchenaAI.Common.Semantic.Memory/      ← (Coming soon) Vector stores, embeddings
-│   └── ArchenaAI.Common.Semantic.Agents/      ← (Coming soon) Agent abstractions
-│
-└── tests/
-    ├── ArchenaAI.Common.Kernel.Tests/
-    └── (future test projects)
-```
+Unconfigured or unresolved security dependencies fail closed. The default revocation validator rejects revocable tokens until a host supplies a revocation store. The default approval validator rejects approval-required actions until the A2 approval lifecycle is implemented and registered.
 
-This structure allows AArchenaAI to evolve into a **production-grade AI framework** with isolated, reusable modules and clean NuGet packaging.
+The default logging audit sink is operational telemetry, not an immutable or regulated audit store. Production hosts should replace it with a durable implementation.
 
----
-
-## 🧠 **Core Principles**
-
-### **1. Deterministic AI Behavior**
-
-Inspired by Franz’s architectural rigor, ArchenaAI avoids “black box” effects by ensuring:
-
-* deterministic pipeline execution
-* explicit orchestration graphs
-* traceable behavior
-* predictable failures
-
-### **2. Modular Extensibility**
-
-Each subsystem is isolated and optional:
-
-* Semantic Kernel
-* Runtime
-* Memory
-* Connectors
-* Agents
-
-This avoids monolithic designs and encourages clean integrations.
-
-### **3. Strong Boundaries (Clean Architecture)**
-
-Domains are isolated using principles similar to:
-
-* Clean Architecture
-* Franz Module Boundaries
-* DDD-inspired subsystem separation
-
-No hidden dependencies. No cross-module sprawl.
-
-### **4. Enterprise-Ready Design**
-
-Built with:
-
-* Observability
-* Logging and Tracing
-* Testability
-* Deterministic pipelines
-* Multi-model support (OpenAI, Azure, local models, etc.)
-
----
-
-## ⚙️ **Current Modules**
-
-### ### **🧠 ArchenaAI.Common.Semantic.Kernel (Available Today)**
-
-This is the heart of semantic orchestration in AArchenaAI.
-
-It provides:
-
-* Skill model abstraction
-* Pipelines for orchestration
-* Messaging primitives
-* Context propagation
-* Memory hooks
-* Semantic orchestrators
-* Deterministic execution
-
-Perfect for building:
-
-* custom AI pipelines
-* multi-step processing flows
-* hybrid agent/skill systems
-* semantic transformations
-* context-aware processing engines
-
----
-
-## 🔜 **Upcoming Modules**
-
-### **⚙ ArchenaAI.Common.Semantic.Runtime**
-
-A full execution engine supporting:
-
-* agent loops
-* orchestration scheduling
-* backpressure
-* concurrency rules
-* pipelines execution with deterministic ordering
-
-### **🔌 ArchenaAI.Common.Semantic.Connectors**
-
-Extensible connectors for:
-
-* OpenAI
-* Azure OpenAI
-* Ollama / local LLMs
-* HTTP data sources
-* File system scraping
-
-### **🧬 ArchenaAI.Common.Semantic.Memory**
-
-Vector/RAG infrastructure:
-
-* embeddings
-* vector stores
-* retrievers
-* multi-source memory
-* semantic lookup
-
-### **👤 ArchenaAI.Common.Semantic.Agents**
-
-Provides:
-
-* agent definitions
-* behavioral modeling
-* event-based agent loops
-* pattern-based reasoning support
-
----
-
-## 📦 **Installation (NuGet)**
-
-*(After the first publish)*
-
-```bash
-dotnet add package ArchenaAI.Common.Semantic.Kernel
-```
-
-Future modules will be installable the same way:
-
-```bash
-dotnet add package ArchenaAI.Common.Semantic.Runtime
-dotnet add package ArchenaAI.Common.Semantic.Connectors
-dotnet add package ArchenaAI.Common.Semantic.Memory
-dotnet add package ArchenaAI.Common.Semantic.Agents
-```
-
----
-
-## 🚀 Example Usage
+## Composition
 
 ```csharp
-var kernel = new ArchenaKernel();
-kernel.RegisterSkill(new MySkill());
-
-var context = new SemanticContext("Input text...");
-var result = await kernel.ExecuteAsync(context);
-
-Console.WriteLine(result.Output);
+services.AddArchenaKernel(configuration);
+services.AddArchenaSemanticRuntime();
+services.AddScoped<IActionExecutionIdentityResolver, HostActionExecutionIdentityResolver>();
 ```
 
----
+The identity resolver is a host responsibility. It must use authenticated request or agent execution state and must never trust actor identifiers, authority tokens, runtime profiles or approval decisions supplied by LLM output.
 
-## 📚 **Folder Structure**
+## Documentation
 
-```
-src/
-  ArchenaAI.Common.Semantic.Kernel/
-      Skills/
-      Messaging/
-      Pipelines/
-      Actions/
-      Agents/
-      Observability/
-      Orchestration/
-      Memory/
-      ...
-tests/
-  ArchenaAI.Common.Kernel.Tests/
-```
+- [Governed action execution architecture](docs/architecture/governed-action-execution.md)
+- [Action execution security model](docs/security/action-execution-governance.md)
+- [Authoring governed actions](docs/development/action-authoring.md)
+- [Semantic Kernel documentation](src/ArchenaAI.Common.Semantic.Kernel/README.md)
+- [Semantic Runtime documentation](src/ArchenaAI.Common.Semantic.Runtime/README.md)
+- [MCP governance documentation](src/ArchenaAI.Common.MCP/README.md)
 
----
+## Engineering standards
 
-## 🤝 Contributing
+- .NET 10 and C# 14.
+- Nullable reference types and deterministic builds.
+- Central Package Management.
+- xUnit and FluentAssertions.
+- Fail-closed authorization and explicit cancellation propagation.
+- One invocation per authorized execution request; no implicit retry after an ambiguous side effect.
 
-Pull requests are welcome.
-Areas open for contribution:
+## Status
 
-* new connectors
-* memory integrations
-* orchestration improvements
-* agent behaviors
-* observability tooling
-* documentation
+The repository contains active Kernel, Runtime and MCP projects. Runtime orchestration is being implemented incrementally; a project existing in the solution does not imply that every planned runtime capability is complete.
 
----
+## License
 
-## 🗺 Roadmap
-
-* [ ] Semantic Runtime (Execution Engine)
-* [ ] Memory subsystem
-* [ ] OpenAI/Azure connectors
-* [ ] Agent abstractions
-* [ ] Plugin architecture
-* [ ] Benchmarks suite
-
----
-
-## 📜 License
-
-MIT License — short, permissive, open-source friendly.
-
----
-
-
+MIT.
