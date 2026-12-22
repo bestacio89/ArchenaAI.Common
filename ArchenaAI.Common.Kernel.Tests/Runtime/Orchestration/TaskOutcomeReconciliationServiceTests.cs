@@ -79,6 +79,23 @@ public sealed class TaskOutcomeReconciliationServiceTests
     }
 
     [Fact]
+    public async Task ReconcileAsync_ShouldRejectTaskOutsideReconciliationRequiredState()
+    {
+        var snapshot = Snapshot() with { Status = TaskExecutionStatus.Ready };
+        var evidence = Evidence(TaskReconciliationOutcome.SafeToRetry);
+        var store = new Mock<ITaskExecutionStore>(MockBehavior.Strict);
+        store.Setup(x => x.GetAsync("task-1", It.IsAny<CancellationToken>())).ReturnsAsync(snapshot);
+        var validator = new Mock<ITaskOutcomeReconciliationValidator>(MockBehavior.Strict);
+        var service = new TaskOutcomeReconciliationService(store.Object, validator.Object, TimeProvider.System);
+
+        var result = await service.ReconcileAsync("task-1", 11, evidence, CancellationToken.None);
+
+        result.Should().BeNull();
+        validator.VerifyNoOtherCalls();
+        store.VerifyAll();
+    }
+
+    [Fact]
     public async Task ReconcileAsync_ShouldRejectIncompleteOrMismatchedEvidenceBeforeValidation()
     {
         var snapshot = Snapshot();
