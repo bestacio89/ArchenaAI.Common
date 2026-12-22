@@ -296,6 +296,7 @@ public sealed class GovernedActionExecutionGatewayTests
             OriginLayer = "Application",
             TargetLayer = "Application",
             ResponsibilityDomains = new HashSet<string>(StringComparer.Ordinal) { "Architecture" },
+            RiskClassification = riskClassification,
             RequiresHumanApproval = requiresApproval
         };
 
