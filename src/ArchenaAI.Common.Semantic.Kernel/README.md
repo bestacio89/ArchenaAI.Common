@@ -20,7 +20,11 @@ StructuredTaskContract captures task intent, ownership, input references, delive
 
 These contracts are descriptive and immutable. They do not grant capabilities, issue authority tokens, represent human approval, or invoke actions. Every task must include all mandatory QA gates, assigned to the QA Lead role. Human authority roles remain distinct from AI specialist roles.
 
-See [Agent Profile Model](../../../docs/architecture/agent-profile-model.md), [Structured Task Contracts](../../../docs/architecture/structured-task-contracts.md) and [Agent Authority Boundaries](../../../docs/security/agent-authority-boundaries.md).
+The initial nine specialist Markdown specifications are maintained in [agents/](../../agents/) and documented in [Specialist Agent Specifications](../../docs/architecture/specialist-agent-specifications.md). The catalogue includes an explicit `DatabaseAdministrator` role. It is distinct from `BackendDeveloper` and `DataEngineer`. No standalone Project Manager agent profile is defined.
+
+The Markdown files provide operational specialist contracts: invocation criteria, role-specific procedures, review checklists, stop conditions, output/handoff formats and QA obligations. QA Lead is a read-only reviewer with structured findings and PR verdicts. These instructions describe behaviour; they do not grant capabilities, authority, approval or tool permissions. The host remains responsible for typed profile registration and runtime provider/tool binding.
+
+See [Agent Profile Model](../../docs/architecture/agent-profile-model.md), [Structured Task Contracts](../../docs/architecture/structured-task-contracts.md) and [Agent Authority Boundaries](../../docs/security/agent-authority-boundaries.md).
 
 ## Action execution boundary
 The LLM action planner parses an action proposal and submits an ActionExecutionRequest to IActionExecutionGateway. It never resolves an IAction or invokes an action itself.
@@ -42,4 +46,4 @@ The identity resolver is a host responsibility. It must use authenticated reques
 ActionExecutionResult distinguishes Succeeded, Denied, ApprovalRequired, InvalidRequest and Failed. A successful action whose final audit write fails remains marked as executed with AuditRecorded = false, avoiding an unsafe retry implication.
 
 ## Documentation
-See [governed action execution](../../../docs/architecture/governed-action-execution.md), [action authoring](../../../docs/development/action-authoring.md) and the [architecture diagrams](../../../docs/diagrams/README.md).
+See [governed action execution](../../docs/architecture/governed-action-execution.md), [action authoring](../../docs/development/action-authoring.md) and the [architecture diagrams](../../docs/diagrams/README.md).

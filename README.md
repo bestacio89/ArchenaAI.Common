@@ -14,7 +14,22 @@ ArchenaAI is designed around deterministic execution boundaries: language models
 
 The Runtime project integrates Kernel and MCP. Kernel does not reference MCP, keeping semantic contracts independent from the governance implementation. Kernel-only composition registers a deny-only action gateway; actions remain disabled until AddArchenaSemanticRuntime replaces that fallback with the governed gateway.
 
+## Specialist agent catalogue
+
+A6 defines nine initial specialist specifications in `agents/`: Business Analyst, QA Lead, Software Architect, DBA, Backend Developer, Frontend Developer, Fullstack Developer, AI Engineer and DevOps Engineer.
+
+- DBA is an explicit `DatabaseAdministrator` role, separate from Backend Developer and Data Engineer.
+- There is no standalone Project Manager agent profile. Human project-management authority remains distinct from agent roles.
+- Frontend owns UX/UI implementation within approved product journeys.
+- Fullstack is reserved for genuinely cross-layer tasks and does not bypass specialist boundaries.
+- QA Lead participates throughout all six mandatory lifecycle gates, operates as an independent read-only reviewer, and reports evidence-backed findings with deterministic PR verdicts.
+- Every specialist specification includes invocation conditions, an ordered operating procedure, a role-specific review checklist, stop/escalation conditions, output and handoff contracts, and explicit human authority boundaries.
+- Markdown specifications describe behaviour; they do not grant capabilities, authority, approval or tool permissions.
+
+See [Specialist Agent Specifications](docs/architecture/specialist-agent-specifications.md), [Agent Profile Model](docs/architecture/agent-profile-model.md) and [the collaboration diagram](docs/diagrams/specialist-agent-collaboration.mmd).
+
 ## Agent and task contracts
+
 A3 introduces immutable specialist agent profiles and structured task contracts:
 - Agent profiles define missions, responsibilities, boundaries, expected deliverables and collaboration requirements.
 - Task contracts define intent, inputs, outputs, dependencies, constraints, risks, acceptance criteria and human decision requirements.
@@ -23,6 +38,7 @@ A3 introduces immutable specialist agent profiles and structured task contracts:
 - Profiles and task contracts are descriptive only; they cannot grant execution permissions or approval evidence.
 
 ## Context intelligence
+
 A5 adds deterministic, provenance-aware context assembly:
 - Context requests and items carry project, repository, task, agent and source-revision scope.
 - Runtime rejects cross-scope candidates rather than silently accepting or broadening retrieval.
@@ -34,6 +50,7 @@ A5 adds deterministic, provenance-aware context assembly:
 The provider-neutral estimator is a conservative fallback, not an exact model tokenizer. Hosts should register a provider-specific estimator when available and implement authenticated `IContextSource` adapters for their project, task, repository and evidence stores. See [Context Intelligence](docs/architecture/context-intelligence.md) and [Context Intelligence Security](docs/security/context-intelligence-security.md).
 
 ## Governed action execution
+
 Every ArchenaAI-managed action invocation must pass through IActionExecutionGateway. The LLM planner only parses a proposal; it does not resolve or invoke an action directly.
 
 The gateway requires:
@@ -51,6 +68,7 @@ Unconfigured or unresolved security dependencies fail closed. The default revoca
 The default logging audit sink is operational telemetry, not an immutable or regulated audit store. The approval ledger is separate and authoritative for human decisions.
 
 ## Human approval
+
 A2 adds a Runtime-owned human approval lifecycle:
 - Human principals and approver authority are resolved by the host.
 - Self-approval and self-rejection are prohibited.
@@ -63,6 +81,7 @@ A2 adds a Runtime-owned human approval lifecycle:
 See [Human approval lifecycle](docs/architecture/human-approval-lifecycle.md), [approval security model](docs/security/human-approval-lifecycle.md), and the [versioned diagrams](docs/diagrams/).
 
 ## Composition
+
 ```csharp
 services.AddArchenaKernel(configuration);
 services.AddArchenaSemanticRuntime();
@@ -79,10 +98,12 @@ The host owns source authentication and authorization. Context source adapters m
 - [Governed action execution architecture](docs/architecture/governed-action-execution.md)
 - [Human approval lifecycle](docs/architecture/human-approval-lifecycle.md)
 - [Agent profile model](docs/architecture/agent-profile-model.md)
+- [Specialist Agent Specifications](docs/architecture/specialist-agent-specifications.md)
 - [Structured task contracts](docs/architecture/structured-task-contracts.md)
 - [Context Intelligence](docs/architecture/context-intelligence.md)
 - [Context Intelligence Security](docs/security/context-intelligence-security.md)
 - [Context assembly diagram](docs/diagrams/context-intelligence.mmd)
+- [Specialist collaboration diagram](docs/diagrams/specialist-agent-collaboration.mmd)
 - [Agent authority boundaries](docs/security/agent-authority-boundaries.md)
 - [Action execution security model](docs/security/action-execution-governance.md)
 - [Human approval security model](docs/security/human-approval-lifecycle.md)
@@ -101,7 +122,7 @@ The host owns source authentication and authorization. Context source adapters m
 - One invocation per authorized execution request; no implicit retry after an ambiguous side effect.
 
 ## Status
-A1 governed action execution, A2 human approval, A3 specialist and task contracts, A4 deterministic task orchestration and A5 context intelligence are implemented. Provider-backed context sources and exact model tokenization remain host integration responsibilities.
+A1 governed action execution, A2 human approval, A3 specialist and task contracts, A4 deterministic task orchestration, A5 context intelligence and A6 initial specialist specifications are represented in this repository. Provider-backed context sources and exact model tokenization remain host integration responsibilities.
 
 ## License
 MIT.
