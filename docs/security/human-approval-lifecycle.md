@@ -45,7 +45,7 @@ The store must enforce this matrix atomically. Runtime policy checks are not a s
 
 ## Fingerprint canonicalization
 
-The fingerprint includes action ID, capability ID, requester actor ID, authority token ID, correlation ID, input and arguments. Dictionary keys and JSON object properties are sorted ordinally. Sequence order is preserved.
+The fingerprint includes action ID, capability ID, requester actor ID, agent ID, authority token ID, runtime profile name, governance components/layers, risk classification, approval requirement, responsibility domains, correlation ID, input and arguments. Dictionary keys and JSON object properties are sorted ordinally. Sequence order is preserved.
 
 The default provider supports well-defined scalar values, JSON elements, string-keyed dictionaries and sequences. It rejects unknown CLR object types instead of using reflection serialization, because implicit serializer behaviour can change across versions or type metadata. Hosts that need additional types should normalize them into supported JSON values before creating the action request, or provide a separately reviewed deterministic fingerprint provider.
 

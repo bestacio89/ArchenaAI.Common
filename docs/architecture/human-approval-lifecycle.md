@@ -78,7 +78,7 @@ sequenceDiagram
 
 ## Exact request binding
 
-The fingerprint covers stable action ID, capability ID, authenticated requester actor ID, authority token ID, correlation ID, exact input string and canonicalized argument values.
+The fingerprint covers stable action ID and capability ID, authenticated requester actor ID and agent ID, authority token ID and runtime profile name, governance origin/target components and layers, risk classification, approval requirement, sorted responsibility domains, correlation ID, exact input string and canonicalized argument values.
 
 Argument dictionary keys and JSON object properties are sorted ordinally. Array order is preserved. Supported values are JSON values, strings, booleans, numeric primitives, GUIDs, date/time values, dictionaries and sequences. Unknown CLR object types are rejected; they are not serialized through reflection as an implicit fallback.
 

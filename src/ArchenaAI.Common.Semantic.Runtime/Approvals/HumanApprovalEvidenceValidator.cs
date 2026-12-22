@@ -37,6 +37,7 @@ public sealed class HumanApprovalEvidenceValidator(IHumanApprovalService approva
         return new ApprovalValidationResult
         {
             IsApprovedAndConsumed = consumed,
+            ApprovalRequestId = identity.ApprovalEvidence.RequestId,
             ErrorCode = consumed ? null : "APPROVAL_EVIDENCE_INVALID_OR_CONSUMED",
             ErrorMessage = consumed ? null : "Approval evidence is invalid, expired, mismatched or already consumed."
         };

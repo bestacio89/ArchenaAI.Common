@@ -30,7 +30,20 @@ public sealed class ApprovalRequestFingerprintProvider : IApprovalRequestFingerp
             writer.WriteString("actionId", action.ActionId);
             writer.WriteString("capabilityId", action.CapabilityId);
             writer.WriteString("actorId", identity.ActorId);
+            writer.WriteString("agentId", identity.AgentId);
             writer.WriteString("authorityTokenId", identity.Authority.TokenId);
+            writer.WriteString("runtimeProfileName", identity.RuntimeProfile.Name);
+            writer.WriteString("originComponent", action.OriginComponent);
+            writer.WriteString("targetComponent", action.TargetComponent);
+            writer.WriteString("originLayer", action.OriginLayer);
+            writer.WriteString("targetLayer", action.TargetLayer);
+            writer.WriteString("riskClassification", action.RiskClassification);
+            writer.WriteBoolean("requiresHumanApproval", action.RequiresHumanApproval);
+            writer.WritePropertyName("responsibilityDomains");
+            writer.WriteStartArray();
+            foreach (var domain in action.ResponsibilityDomains.OrderBy(domain => domain, StringComparer.Ordinal))
+                writer.WriteStringValue(domain);
+            writer.WriteEndArray();
             writer.WriteString("correlationId", request.CorrelationId);
             writer.WriteString("input", request.Input);
             writer.WritePropertyName("arguments");
