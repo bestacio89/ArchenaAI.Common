@@ -1,56 +1,55 @@
-using ArchenaAI.Common.Semantic.Kernel.Actions;
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using ArchenaAI.Common.Semantic.Kernel.Actions;
 
 namespace ArchenaAI.Common.Semantic.Kernel.Planning;
 
-/// <summary>
-/// Extracts proposed action calls from LLM output and dispatches them through the action registry.
-/// </summary>
+/// <summary>Extracts action proposals and submits them to the governed execution gateway.</summary>
 public sealed class LLMActionPlanner
 {
-    private readonly ActionRegistry _actions;
-
+    private readonly IActionExecutionGateway _executionGateway;
     private static readonly Regex ActionRegex = new(
         @"<Action name=""(?<name>.*?)"">\s*(?<json>\{.*?\})\s*</Action>",
         RegexOptions.Singleline | RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
-    public LLMActionPlanner(ActionRegistry actions)
+    public LLMActionPlanner(IActionExecutionGateway executionGateway)
     {
-        _actions = actions ?? throw new ArgumentNullException(nameof(actions));
+        _executionGateway = executionGateway ?? throw new ArgumentNullException(nameof(executionGateway));
     }
 
-    public async Task<string> ProcessAsync(
-        string llmResponse,
-        string correlationId,
-        CancellationToken ct)
+    public async Task<string> ProcessAsync(string llmResponse, string correlationId, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(llmResponse);
         ArgumentException.ThrowIfNullOrWhiteSpace(correlationId);
-        ct.ThrowIfCancellationRequested();
+        cancellationToken.ThrowIfCancellationRequested();
 
         var match = ActionRegex.Match(llmResponse);
         if (!match.Success)
-        {
             return llmResponse;
-        }
 
-        var name = match.Groups["name"].Value;
-        var json = match.Groups["json"].Value;
-        var args = JsonSerializer.Deserialize<Dictionary<string, object?>>(json) ?? new();
-
-        var context = new ActionContext(
-            input: llmResponse,
-            args,
-            caller: "llm",
-            correlationId);
-
-        if (!_actions.TryGet(name, out var action) || action is null)
+        var actionName = match.Groups["name"].Value;
+        Dictionary<string, object?> arguments;
+        try
         {
-            return $"[Action '{name}' not found]";
+            arguments = JsonSerializer.Deserialize<Dictionary<string, object?>>(match.Groups["json"].Value) ?? [];
+        }
+        catch (JsonException exception)
+        {
+            return $"[Action '{actionName}' rejected: invalid arguments ({exception.Message})]";
         }
 
-        var result = await action.ExecuteAsync(context, ct).ConfigureAwait(false);
-        return result?.ToString() ?? string.Empty;
+        var result = await _executionGateway.ExecuteAsync(
+            new ActionExecutionRequest
+            {
+                ActionName = actionName,
+                Input = llmResponse,
+                Arguments = arguments,
+                CorrelationId = correlationId
+            },
+            cancellationToken).ConfigureAwait(false);
+
+        return result.Succeeded
+            ? result.Output?.ToString() ?? string.Empty
+            : $"[Action '{actionName}' {result.Status}: {result.ErrorMessage ?? result.ErrorCode ?? "execution rejected"}]";
     }
 }
