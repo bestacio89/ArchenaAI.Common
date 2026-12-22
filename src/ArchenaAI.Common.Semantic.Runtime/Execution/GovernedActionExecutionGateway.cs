@@ -154,11 +154,11 @@ public sealed class GovernedActionExecutionGateway : IActionExecutionGateway
 
         if (approvalRequired)
         {
-            bool approvalValid;
+            ApprovalValidationResult approval;
             try
             {
-                approvalValid = await _approvalValidator.IsValidAsync(
-                    descriptor, identity, request.CorrelationId, cancellationToken).ConfigureAwait(false);
+                approval = await _approvalValidator.ValidateAsync(
+                    request, descriptor, identity, cancellationToken).ConfigureAwait(false);
             }
             catch (OperationCanceledException) { throw; }
             catch (Exception exception)
@@ -169,12 +169,18 @@ public sealed class GovernedActionExecutionGateway : IActionExecutionGateway
                     cancellationToken).ConfigureAwait(false);
             }
 
-            if (!approvalValid)
+            if (!approval.IsApprovedAndConsumed)
             {
-                return await DenyAsync(request, identity.ActorId, ActionExecutionStatus.ApprovalRequired,
-                    "HUMAN_APPROVAL_REQUIRED",
-                    "This action requires valid human approval before execution.",
+                var status = string.Equals(
+                    approval.ErrorCode, "HUMAN_APPROVAL_REQUIRED", StringComparison.Ordinal)
+                    ? ActionExecutionStatus.ApprovalRequired
+                    : ActionExecutionStatus.Denied;
+                var denied = await DenyAsync(
+                    request, identity.ActorId, status,
+                    approval.ErrorCode ?? "APPROVAL_VALIDATION_FAILED",
+                    approval.ErrorMessage ?? "A valid, unused human approval is required.",
                     cancellationToken).ConfigureAwait(false);
+                return denied with { ApprovalRequestId = approval.ApprovalRequestId };
             }
         }
 
