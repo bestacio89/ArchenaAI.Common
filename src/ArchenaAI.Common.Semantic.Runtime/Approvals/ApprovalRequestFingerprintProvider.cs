@@ -99,7 +99,10 @@ public sealed class ApprovalRequestFingerprintProvider : IApprovalRequestFingerp
                 writer.WriteStringValue(guid.ToString("D"));
                 return;
             case DateTime dateTime:
-                writer.WriteStringValue(dateTime.ToUniversalTime().ToString("O", CultureInfo.InvariantCulture));
+                writer.WriteStartObject();
+                writer.WriteNumber("$dateTimeTicks", dateTime.Ticks);
+                writer.WriteString("$dateTimeKind", dateTime.Kind.ToString());
+                writer.WriteEndObject();
                 return;
             case DateTimeOffset dateTimeOffset:
                 writer.WriteStringValue(dateTimeOffset.ToUniversalTime().ToString("O", CultureInfo.InvariantCulture));
@@ -109,6 +112,9 @@ public sealed class ApprovalRequestFingerprintProvider : IApprovalRequestFingerp
                 return;
             case JsonElement element:
                 WriteJsonElement(writer, element);
+                return;
+            case IReadOnlyDictionary<string, object?> readOnlyDictionary:
+                WriteDictionary(writer, readOnlyDictionary);
                 return;
             case IDictionary<string, object?> dictionary:
                 WriteDictionary(writer, dictionary);
@@ -141,7 +147,7 @@ public sealed class ApprovalRequestFingerprintProvider : IApprovalRequestFingerp
         }
     }
 
-    private static void WriteDictionary(Utf8JsonWriter writer, IDictionary<string, object?> dictionary)
+    private static void WriteDictionary(Utf8JsonWriter writer, IEnumerable<KeyValuePair<string, object?>> dictionary)
     {
         writer.WriteStartObject();
         foreach (var pair in dictionary.OrderBy(pair => pair.Key, StringComparer.Ordinal))

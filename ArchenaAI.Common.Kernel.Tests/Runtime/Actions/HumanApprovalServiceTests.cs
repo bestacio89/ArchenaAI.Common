@@ -228,6 +228,8 @@ public sealed class HumanApprovalServiceTests
                     (ApprovalRequestStatus.Pending, ApprovalRequestStatus.Expired) => decision is null,
                     (ApprovalRequestStatus.Approved, ApprovalRequestStatus.Consumed) => decision is not null
                         && current.Decision?.DecisionId == decision.DecisionId,
+                    (ApprovalRequestStatus.Approved, ApprovalRequestStatus.Expired) => decision is not null
+                        && current.Decision?.DecisionId == decision.DecisionId,
                     _ => false
                 };
                 if (!allowed)

@@ -96,6 +96,7 @@ public sealed class HumanApprovalService : IHumanApprovalService
 
     public async ValueTask<ApprovalEvidence?> GetEvidenceAsync(string requestId, CancellationToken cancellationToken)
     {
+        ArgumentException.ThrowIfNullOrWhiteSpace(requestId);
         var request = await GetAsync(requestId, cancellationToken).ConfigureAwait(false);
         if (request?.Status != ApprovalRequestStatus.Approved || request.Decision?.Type != ApprovalDecisionType.Approved)
             return null;
@@ -125,7 +126,11 @@ public sealed class HumanApprovalService : IHumanApprovalService
             return false;
 
         var stored = await GetAsync(evidence.RequestId, cancellationToken).ConfigureAwait(false);
-        if (stored is null || stored.Status != ApprovalRequestStatus.Approved || stored.Decision is null)
+        if (stored is null
+            || stored.Status != ApprovalRequestStatus.Approved
+            || stored.Decision is null
+            || stored.Decision.Type != ApprovalDecisionType.Approved
+            || string.Equals(stored.Decision.ApproverActorId, stored.RequesterActorId, StringComparison.Ordinal))
             return false;
 
         var matches = string.Equals(stored.Decision.DecisionId, evidence.DecisionId, StringComparison.Ordinal)
