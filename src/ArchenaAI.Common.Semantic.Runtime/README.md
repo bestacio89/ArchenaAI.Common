@@ -54,6 +54,7 @@ The host supplies a durable `ITaskExecutionStore`, a specialist `ITaskAgentExecu
 services.AddScoped<ITaskExecutionStore, DurableTaskExecutionStore>();
 services.AddScoped<ITaskAgentExecutor, SpecialistTaskAgentExecutor>();
 services.AddScoped<ITaskAuthorityDecisionValidator, HostTaskAuthorityDecisionValidator>();
+services.AddScoped<ITaskOutcomeReconciliationValidator, HostTaskOutcomeReconciliationValidator>();
 services.AddArchenaTaskOrchestration(options =>
 {
     options.MaxConcurrentExecutions = 4;
@@ -62,11 +63,11 @@ services.AddArchenaTaskOrchestration(options =>
 });
 ```
 
-No in-memory store, permissive executor or default human-authority validator is registered. Missing host adapters fail dependency resolution. The durable store must provide atomic cross-instance claims and expected-version transitions. Its generic transition operation must reject direct transitions to `AwaitingAuthority` and `Completed`; only the QA evidence and human disposition operations may advance those barriers.
+No in-memory store, permissive executor or default human-authority validator is registered. Missing host adapters fail dependency resolution. The durable store must provide atomic cross-instance claims and expected-version transitions. Its generic transition operation must reject direct transitions to `AwaitingAuthority` and `Completed`, and every generic transition out of `ReconciliationRequired`. Rejected QA evidence must be persisted atomically with `ReworkRequired`. Only dedicated QA and human disposition operations may advance those barriers.
 
 Every task carries all six mandatory QA gates from A3. Each gate requires evidence from a registered QA Lead profile. Once all gates have accepted evidence, the task enters `AwaitingAuthority`. Completion requires a separate, host-validated human QA Authority decision. QA agent output cannot substitute for human disposition, and A2 action approval evidence is not task disposition evidence.
 
-An expired lease before invocation may be released safely. A timeout, process loss or exception after invocation is treated as `OutcomeUnknown`; the Runtime never automatically retries an uncertain side effect. Reconciliation is an explicit operation. See [Deterministic Task Orchestration](../../../docs/architecture/deterministic-task-orchestration.md), [Task Orchestration Security](../../../docs/security/task-orchestration-security.md), and the [architecture diagrams](../../../docs/diagrams/README.md). The [Task Orchestration Test Matrix](../../../docs/testing/task-orchestration-test-matrix.md) distinguishes Runtime unit coverage from the provider-backed conformance tests required of each durable store adapter.
+An expired lease before invocation may be released safely. A timeout, process loss or exception after invocation is treated as `OutcomeUnknown`; the Runtime never automatically retries an uncertain side effect. Reconciliation requires a host-validated evidence record and a dedicated atomic store operation: `SafeToRetry` returns to `Ready`, `ExecutionCompleted` advances to `AwaitingQa` (not `Completed`), and `ExecutionFailed` advances to `Failed`. The mandatory QA and human QA Authority barriers remain in force. See [Deterministic Task Orchestration](../../../docs/architecture/deterministic-task-orchestration.md), [Task Orchestration Security](../../../docs/security/task-orchestration-security.md), and the [architecture diagrams](../../../docs/diagrams/README.md). The [Task Orchestration Test Matrix](../../../docs/testing/task-orchestration-test-matrix.md) distinguishes Runtime unit coverage from the provider-backed conformance tests required of each durable store adapter.
 
 ## Fail-closed defaults
 
