@@ -17,9 +17,10 @@ This matrix describes the behavioral tests added for A4 deterministic task orche
 | QA | Accepted evidence for one of several mandatory gates | Evidence is persisted; task remains AwaitingQa |
 | QA | Final missing gate is accepted | Dedicated QA completion operation advances to AwaitingAuthority |
 | QA | Evidence comes from an unregistered or non-QA Lead profile | Evidence is rejected before persistence |
-| QA | QA Lead rejects a mandatory gate | Rejected evidence is appended to `RejectedQaEvidence` and `ReworkRequired` is persisted through one atomic store operation; active accepted evidence remains unchanged |
+| QA | QA Lead rejects a mandatory gate | Rejected evidence is appended to `RejectedQaEvidence`, active accepted evidence is cleared, historical accepted evidence is retained, and `ReworkRequired` is persisted through one atomic store operation |
 | Human disposition | Trusted validator accepts a QA Authority decision | Decision is persisted through the dedicated disposition operation |
 | Human disposition | Trusted validator rejects the decision | No disposition write is attempted |
+| Human disposition | Trusted validator accepts a rejection decision | `ReworkRequired` is persisted and active QA evidence is cleared while history remains |
 | Reconciliation | Trusted validator accepts safe-to-retry evidence | Dedicated store operation atomically persists evidence and returns task to `Ready` |
 | Reconciliation | Trusted validator confirms execution completed | Task advances to `AwaitingQa`, never directly to `Completed`; evidence is appended to `ReconciliationHistory` |
 | Reconciliation | Trusted validator confirms execution failed | Task advances to `Failed` |
@@ -55,7 +56,8 @@ These unit tests verify Runtime behavior and the calls made to `ITaskExecutionSt
 - Atomic persistence of QA completion and human disposition with their state transitions.
 - Expired pre-invocation claims versus expired Running leases.
 - Rejection of generic transitions into `AwaitingAuthority` and `Completed`.
-- Atomic append of rejected QA evidence to a separate rejection history with `ReworkRequired`, without changing active accepted gate evidence.
+- Atomic append of rejected QA evidence to a separate rejection history with `ReworkRequired`, clearing active accepted evidence while retaining historical evidence.
+- Human QA Authority rejection clears active QA evidence without deleting prior evidence history.
 - Append-only reconciliation history across multiple uncertain execution attempts.
 - Rejection of every generic transition out of `ReconciliationRequired`.
 - Atomic persistence of reconciliation evidence and outcome mapping (`Ready`, `AwaitingQa`, or `Failed`) without automatic retry.
