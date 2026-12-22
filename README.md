@@ -22,7 +22,8 @@ A6 defines nine initial specialist specifications in `agents/`: Business Analyst
 - There is no standalone Project Manager agent profile. Human project-management authority remains distinct from agent roles.
 - Frontend owns UX/UI implementation within approved product journeys.
 - Fullstack is reserved for genuinely cross-layer tasks and does not bypass specialist boundaries.
-- QA Lead participates throughout all six mandatory lifecycle gates and requests evidence at each gate.
+- QA Lead participates throughout all six mandatory lifecycle gates, operates as an independent read-only reviewer, and reports evidence-backed findings with deterministic PR verdicts.
+- Every specialist specification includes invocation conditions, an ordered operating procedure, a role-specific review checklist, stop/escalation conditions, output and handoff contracts, and explicit human authority boundaries.
 - Markdown specifications describe behaviour; they do not grant capabilities, authority, approval or tool permissions.
 
 See [Specialist Agent Specifications](docs/architecture/specialist-agent-specifications.md), [Agent Profile Model](docs/architecture/agent-profile-model.md) and [the collaboration diagram](docs/diagrams/specialist-agent-collaboration.mmd).

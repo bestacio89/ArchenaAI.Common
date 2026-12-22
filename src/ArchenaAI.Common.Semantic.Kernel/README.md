@@ -22,7 +22,7 @@ These contracts are descriptive and immutable. They do not grant capabilities, i
 
 The initial nine specialist Markdown specifications are maintained in [agents/](../../agents/) and documented in [Specialist Agent Specifications](../../docs/architecture/specialist-agent-specifications.md). The catalogue includes an explicit `DatabaseAdministrator` role. It is distinct from `BackendDeveloper` and `DataEngineer`. No standalone Project Manager agent profile is defined.
 
-The Markdown files describe specialist behaviour and collaboration; they do not grant capabilities, authority, approval or tool permissions. The host remains responsible for typed profile registration and runtime provider/tool binding.
+The Markdown files provide operational specialist contracts: invocation criteria, role-specific procedures, review checklists, stop conditions, output/handoff formats and QA obligations. QA Lead is a read-only reviewer with structured findings and PR verdicts. These instructions describe behaviour; they do not grant capabilities, authority, approval or tool permissions. The host remains responsible for typed profile registration and runtime provider/tool binding.
 
 See [Agent Profile Model](../../docs/architecture/agent-profile-model.md), [Structured Task Contracts](../../docs/architecture/structured-task-contracts.md) and [Agent Authority Boundaries](../../docs/security/agent-authority-boundaries.md).
 
