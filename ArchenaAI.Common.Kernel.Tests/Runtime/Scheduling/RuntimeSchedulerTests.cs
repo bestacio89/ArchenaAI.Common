@@ -41,8 +41,8 @@ public sealed class RuntimeSchedulerTests
 
         var leases = await scheduler.ClaimBatchAsync("worker-1", CancellationToken.None);
 
-        claimed.Should().Equal("task-b", "task-a");
-        leases.Select(x => x.TaskId).Should().Equal("task-b", "task-a");
+        claimed.Should().Equal("task-a", "task-b");
+        leases.Select(x => x.TaskId).Should().Equal("task-a", "task-b");
         store.Verify(x => x.TryClaimAsync("task-c", It.IsAny<string>(), It.IsAny<DateTimeOffset>(),
             It.IsAny<TimeSpan>(), It.IsAny<CancellationToken>()), Times.Never);
         store.VerifyAll();
