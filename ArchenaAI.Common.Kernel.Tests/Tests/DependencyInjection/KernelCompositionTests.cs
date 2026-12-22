@@ -1,6 +1,9 @@
 using ArchenaAI.Common.MCP.Extensions;
 using ArchenaAI.Common.Semantic.Kernel;
 using ArchenaAI.Common.Semantic.Kernel.Configuration;
+using ArchenaAI.Common.Semantic.Kernel.Actions;
+using ArchenaAI.Common.Semantic.Runtime.Execution;
+using ArchenaAI.Common.Semantic.Runtime.Extensions;
 using ArchenaAI.Common.Semantic.Kernel.Extensions;
 using ArchenaAI.Common.Semantic.Kernel.Memory.Contracts;
 using ArchenaAI.Common.Semantic.Kernel.Pipelines;
@@ -45,6 +48,48 @@ public sealed class KernelCompositionTests
         services.Should().NotContain(descriptor =>
             descriptor.ServiceType == typeof(
                 ArchenaAI.Common.Semantic.Kernel.Orchestration.ArchenaKernelOrchestrator));
+    }
+
+    [Fact]
+    public async Task AddArchenaKernel_ShouldRegisterDenyOnlyActionGatewayUntilRuntimeIsAdded()
+    {
+        var services = new ServiceCollection();
+        var configuration = new ConfigurationBuilder().Build();
+        services.AddLogging();
+        services.AddArchenaKernel(configuration);
+
+        using var provider = services.BuildServiceProvider();
+        using var scope = provider.CreateScope();
+        var gateway = scope.ServiceProvider.GetRequiredService<IActionExecutionGateway>();
+
+        var result = await gateway.ExecuteAsync(
+            new ActionExecutionRequest
+            {
+                ActionName = "not-registered",
+                Input = "proposal",
+                Arguments = new Dictionary<string, object?>(),
+                CorrelationId = "kernel-only-test"
+            },
+            CancellationToken.None);
+
+        gateway.Should().BeOfType<DenyUnconfiguredActionExecutionGateway>();
+        result.Status.Should().Be(ActionExecutionStatus.Denied);
+        result.ErrorCode.Should().Be("GOVERNED_RUNTIME_NOT_CONFIGURED");
+    }
+
+    [Fact]
+    public void AddArchenaSemanticRuntime_ShouldReplaceKernelFallbackGateway()
+    {
+        var services = new ServiceCollection();
+        services.AddLogging();
+        services.AddArchenaKernel(new ConfigurationBuilder().Build());
+
+        services.AddArchenaSemanticRuntime();
+
+        services.Count(descriptor => descriptor.ServiceType == typeof(IActionExecutionGateway))
+            .Should().Be(1);
+        services.Last(descriptor => descriptor.ServiceType == typeof(IActionExecutionGateway))
+            .ImplementationType.Should().Be<GovernedActionExecutionGateway>();
     }
 
     [Fact]

@@ -21,6 +21,7 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\src\ArchenaAI.Common.Semantic.Kernel\ArchenaAI.Common.Semantic.Kernel.csproj" />
+    <ProjectReference Include="..\src\ArchenaAI.Common.Semantic.Runtime\ArchenaAI.Common.Semantic.Runtime.csproj" />
     <ProjectReference Include="..\src\ArchenaAI.Common.MCP\ArchenaAI.Common.MCP.csproj" />
   </ItemGroup>
   <ItemGroup>

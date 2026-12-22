@@ -2,9 +2,9 @@
   <Import Project="..\..\build\common.targets" />
   <ItemGroup>
     <ProjectReference Include="..\ArchenaAI.Common.Semantic.Kernel\ArchenaAI.Common.Semantic.Kernel.csproj" />
+    <ProjectReference Include="..\ArchenaAI.Common.MCP\ArchenaAI.Common.MCP.csproj" />
   </ItemGroup>
   <ItemGroup>
-    <!-- Keep support dependency overrides aligned with the kernel -->
     <PackageReference Include="OpenTelemetry.Api" />
     <PackageReference Include="SharpCompress" />
     <PackageReference Include="Snappier" />
