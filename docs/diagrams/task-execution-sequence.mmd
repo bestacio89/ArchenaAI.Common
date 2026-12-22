@@ -1,0 +1,25 @@
+sequenceDiagram
+    participant Client
+    participant Orchestrator
+    participant Store as Durable Task Store
+    participant Scheduler
+    participant Engine as Execution Engine
+    participant Profiles as Profile Registry
+    participant Executor as Host Specialist Executor
+    participant Gateway as A1 Governed Gateway
+    Client->>Orchestrator: Submit immutable task contract
+    Orchestrator->>Store: Create initial snapshot (atomic)
+    Store-->>Orchestrator: Persisted snapshot + version
+    Scheduler->>Store: Read bounded schedulable page
+    Store-->>Scheduler: Stable ordered candidates
+    Scheduler->>Store: Atomic claim(candidate)
+    Store-->>Scheduler: Lease + expected version
+    Scheduler->>Engine: Execute claimed lease
+    Engine->>Store: CAS Claimed -> Running
+    Engine->>Profiles: Resolve assigned profile
+    Engine->>Executor: Execute(contract, profile, bounded token)
+    Executor->>Gateway: Invoke managed action
+    Gateway-->>Executor: Governed result
+    Executor-->>Engine: Execution result
+    Engine->>Store: CAS Running -> AwaitingQa / Failed / OutcomeUnknown
+    Note over Store,Engine: Unknown outcomes are never automatically retried
