@@ -35,9 +35,10 @@ public interface ITaskExecutionStore
     ValueTask<TaskExecutionSnapshot?> TryCompleteQaAsync(string taskId, long expectedVersion, DateTimeOffset occurredAt, CancellationToken cancellationToken);
     ValueTask<TaskExecutionSnapshot?> TryApplyHumanDispositionAsync(string taskId, long expectedVersion, TaskAuthorityDecisionEvidence decision, CancellationToken cancellationToken);
     /// <summary>
-    /// Atomically records trusted reconciliation evidence and leaves ReconciliationRequired.
-    /// SafeToRetry maps to Ready, ExecutionCompleted maps to AwaitingQa (never Completed), and
-    /// ExecutionFailed maps to Failed. Generic transitions out of ReconciliationRequired are forbidden.
+    /// Atomically persists trusted reconciliation evidence on the task snapshot and resolves
+    /// ReconciliationRequired. SafeToRetry maps to Ready, ExecutionCompleted maps to AwaitingQa
+    /// (never Completed), and ExecutionFailed maps to Failed. Generic transitions out of
+    /// ReconciliationRequired are forbidden.
     /// </summary>
     ValueTask<TaskExecutionSnapshot?> TryReconcileOutcomeAsync(
         string taskId,
