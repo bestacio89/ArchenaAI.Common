@@ -184,6 +184,17 @@ public sealed class GovernedActionExecutionGatewayTests
         act.Should().Throw<InvalidOperationException>();
     }
 
+    [Fact]
+    public void Register_WhenRiskClassificationIsUnclassified_RejectsAction()
+    {
+        var registry = new ActionRegistry();
+        var action = new TestGovernedAction(riskClassification: "Unclassified");
+
+        var act = () => registry.Register(action);
+
+        act.Should().Throw<ArgumentException>();
+    }
+
     private static GovernedActionExecutionGateway CreateGateway(
         ActionRegistry registry,
         ActionExecutionIdentity identity,
@@ -269,7 +280,7 @@ public sealed class GovernedActionExecutionGatewayTests
             ValueTask.FromException(new InvalidOperationException("audit unavailable"));
     }
 
-    private sealed class TestGovernedAction(bool requiresApproval = false, bool throwOnInvoke = false)
+    private sealed class TestGovernedAction(bool requiresApproval = false, bool throwOnInvoke = false, string riskClassification = "ReadOnly")
         : IGovernedAction
     {
         public int InvocationCount { get; private set; }

@@ -221,7 +221,7 @@ public sealed class GovernedActionExecutionGateway : IActionExecutionGateway
                 identity.AgentId,
                 request.CorrelationId);
             output = await _actions.ExecuteAuthorizedAsync(
-                request.ActionName, actionContext, new ActionExecutionPermit(), cancellationToken)
+                request.ActionName, actionContext, new ActionExecutionPermit(request.ActionName), cancellationToken)
                 .ConfigureAwait(false);
         }
         catch (OperationCanceledException)
@@ -336,6 +336,8 @@ public sealed class GovernedActionExecutionGateway : IActionExecutionGateway
         && !string.IsNullOrWhiteSpace(descriptor.TargetComponent)
         && !string.IsNullOrWhiteSpace(descriptor.OriginLayer)
         && !string.IsNullOrWhiteSpace(descriptor.TargetLayer)
+        && !string.IsNullOrWhiteSpace(descriptor.RiskClassification)
+        && !string.Equals(descriptor.RiskClassification, "Unclassified", StringComparison.OrdinalIgnoreCase)
         && descriptor.ResponsibilityDomains is { Count: > 0 }
         && descriptor.ResponsibilityDomains.All(domain => !string.IsNullOrWhiteSpace(domain));
 }

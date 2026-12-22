@@ -10,6 +10,6 @@ public sealed record ActionGovernanceDescriptor
     public required string OriginLayer { get; init; }
     public required string TargetLayer { get; init; }
     public required IReadOnlySet<string> ResponsibilityDomains { get; init; }
+    public required string RiskClassification { get; init; }
     public bool RequiresHumanApproval { get; init; }
-    public string RiskClassification { get; init; } = "Unclassified";
 }
