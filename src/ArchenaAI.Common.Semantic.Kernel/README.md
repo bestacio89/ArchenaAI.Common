@@ -11,7 +11,7 @@ The Semantic Kernel provides framework-independent contracts and primitives used
 - Governed action request/result contracts.
 - Memory integration points and semantic orchestration primitives.
 
-The Kernel does not reference the MCP project. It declares IActionExecutionGateway; the Semantic Runtime implements that gateway and connects it to MCP governance.
+The Kernel does not reference the MCP project. It declares IActionExecutionGateway; the Semantic Runtime implements that gateway and connects it to MCP governance. Kernel-only registration supplies a deny-only fallback so existing service providers remain valid without enabling action execution. AddArchenaSemanticRuntime replaces that fallback with the governed implementation.
 
 ## Action execution boundary
 

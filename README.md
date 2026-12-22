@@ -12,7 +12,7 @@ ArchenaAI is designed around deterministic execution boundaries: language models
 | ArchenaAI.Common.Semantic.Runtime | Trusted execution identity, governed action gateway, audit integration and runtime coordination |
 | ArchenaAI.Common.MCP | Runtime profiles, capabilities, authority contracts, policy evaluators and tribunal |
 
-The Runtime project integrates Kernel and MCP. Kernel does not reference MCP, keeping semantic contracts independent from the governance implementation.
+The Runtime project integrates Kernel and MCP. Kernel does not reference MCP, keeping semantic contracts independent from the governance implementation. Kernel-only composition registers a deny-only action gateway; actions remain disabled until AddArchenaSemanticRuntime replaces that fallback with the governed gateway.
 
 ## Governed action execution
 

@@ -18,6 +18,7 @@ Host identity / audit ────┘
 - MCP owns capabilities, authority contracts, runtime profiles and policy evaluation.
 - Runtime references both and implements the governed execution gateway.
 - Kernel must not reference MCP.
+- Kernel-only composition registers a deny-only gateway. AddArchenaSemanticRuntime replaces it with the governed implementation; this preserves service-provider compatibility without enabling ungoverned actions.
 
 ## Contracts
 

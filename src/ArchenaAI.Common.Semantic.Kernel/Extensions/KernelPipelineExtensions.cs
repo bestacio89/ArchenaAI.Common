@@ -19,6 +19,7 @@ public static class KernelPipelineExtensions
         ArgumentNullException.ThrowIfNull(services);
 
         services.TryAddScoped<ActionRegistry>();
+        services.TryAddScoped<IActionExecutionGateway, DenyUnconfiguredActionExecutionGateway>();
         services.TryAddScoped<LLMActionPlanner>();
         services.TryAddEnumerable(
             ServiceDescriptor.Scoped<IKernelPipelineBehavior, LLMActionPipelineBehavior>());

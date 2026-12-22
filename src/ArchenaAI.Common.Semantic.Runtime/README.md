@@ -30,7 +30,7 @@ services.AddArchenaSemanticRuntime();
 services.AddScoped<IActionExecutionIdentityResolver, HostActionExecutionIdentityResolver>();
 ```
 
-The host must register IActionExecutionIdentityResolver. No default identity resolver is provided, so an incomplete composition cannot execute actions.
+The host must register IActionExecutionIdentityResolver. No default identity resolver is provided, so an incomplete composition cannot execute actions. Kernel-only registration uses a deny-only fallback; AddArchenaSemanticRuntime replaces it with the governed gateway.
 
 ## Fail-closed defaults
 

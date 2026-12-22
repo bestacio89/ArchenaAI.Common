@@ -25,7 +25,8 @@ public static class ServiceCollectionExtensions
         services.TryAddSingleton<IAuthorityRevocationValidator, FailClosedAuthorityRevocationValidator>();
         services.TryAddSingleton<IActionApprovalEvidenceValidator, DenyUnconfiguredActionApprovalEvidenceValidator>();
         services.TryAddSingleton<IActionExecutionAuditSink, LoggingActionExecutionAuditSink>();
-        services.TryAddScoped<IActionExecutionGateway, GovernedActionExecutionGateway>();
+        services.RemoveAll<IActionExecutionGateway>();
+        services.AddScoped<IActionExecutionGateway, GovernedActionExecutionGateway>();
         return services;
     }
 }
