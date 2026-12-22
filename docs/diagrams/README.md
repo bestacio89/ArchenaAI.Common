@@ -14,5 +14,8 @@ Mermaid source diagrams are maintained with the architecture and security docume
 - [Task execution lifecycle](task-execution-lifecycle.mmd): durable states, QA barriers, human QA Authority disposition and uncertain-outcome reconciliation.
 - [Task execution sequence](task-execution-sequence.mmd): submission, atomic scheduling claim, specialist execution and governed action invocation.
 
+## Context intelligence
+- [Context assembly](context-intelligence.mmd): scoped retrieval, validation, deterministic ranking, deduplication and budget enforcement.
+
 ## Governance rule
 Changes to a diagram require corresponding implementation and security-documentation review. Runtime contracts, validators and atomic durable-store transitions remain authoritative.

@@ -1,6 +1,6 @@
 # ArchenaAI.Common
 
-A modular .NET 10 foundation for semantic execution, governed tool invocation, agent orchestration, memory and MCP policy enforcement.
+A modular .NET 10 foundation for semantic execution, governed tool invocation, agent orchestration, context intelligence, memory and MCP policy enforcement.
 
 ArchenaAI is designed around deterministic execution boundaries: language models may propose work, but framework-managed side effects are performed only by registered capabilities under an explicit runtime authority.
 
@@ -8,8 +8,8 @@ ArchenaAI is designed around deterministic execution boundaries: language models
 
 | Project | Responsibility |
 |---|---|
-| ArchenaAI.Common.Semantic.Kernel | Skills, pipelines, action contracts, immutable agent profiles, structured task contracts, memory integration and LLM connectors |
-| ArchenaAI.Common.Semantic.Runtime | Trusted execution identity, governed action gateway, human approval lifecycle, audit integration and runtime coordination |
+| ArchenaAI.Common.Semantic.Kernel | Skills, pipelines, action contracts, immutable agent profiles, structured task contracts, context contracts, memory integration and LLM connectors |
+| ArchenaAI.Common.Semantic.Runtime | Trusted execution identity, governed action gateway, human approval lifecycle, audit integration, deterministic context assembly and runtime coordination |
 | ArchenaAI.Common.MCP | Runtime profiles, capabilities, authority contracts, policy evaluators and tribunal |
 
 The Runtime project integrates Kernel and MCP. Kernel does not reference MCP, keeping semantic contracts independent from the governance implementation. Kernel-only composition registers a deny-only action gateway; actions remain disabled until AddArchenaSemanticRuntime replaces that fallback with the governed gateway.
@@ -22,7 +22,16 @@ A3 introduces immutable specialist agent profiles and structured task contracts:
 - Human authority roles are distinct from AI specialist roles.
 - Profiles and task contracts are descriptive only; they cannot grant execution permissions or approval evidence.
 
-Actual specialist Markdown specifications and deterministic multi-agent execution remain subsequent checkpoints. See [agent profile model](docs/architecture/agent-profile-model.md), [structured task contracts](docs/architecture/structured-task-contracts.md) and [agent authority boundaries](docs/security/agent-authority-boundaries.md).
+## Context intelligence
+A5 adds deterministic, provenance-aware context assembly:
+- Context requests and items carry project, repository, task, agent and source-revision scope.
+- Runtime rejects cross-scope candidates rather than silently accepting or broadening retrieval.
+- Sources are invoked in stable order; candidates are ranked deterministically and normalized duplicate content is suppressed.
+- Hard item and estimated-token budgets reserve capacity for instructions and model output.
+- Mandatory context that cannot fit causes a fail-closed assembly error; optional context is excluded with a recorded reason.
+- Context is informational input and cannot grant authority, capabilities or approval.
+
+The provider-neutral estimator is a conservative fallback, not an exact model tokenizer. Hosts should register a provider-specific estimator when available and implement authenticated `IContextSource` adapters for their project, task, repository and evidence stores. See [Context Intelligence](docs/architecture/context-intelligence.md) and [Context Intelligence Security](docs/security/context-intelligence-security.md).
 
 ## Governed action execution
 Every ArchenaAI-managed action invocation must pass through IActionExecutionGateway. The LLM planner only parses a proposal; it does not resolve or invoke an action directly.
@@ -57,22 +66,23 @@ See [Human approval lifecycle](docs/architecture/human-approval-lifecycle.md), [
 ```csharp
 services.AddArchenaKernel(configuration);
 services.AddArchenaSemanticRuntime();
+services.AddArchenaContextIntelligence();
 
-// Host-provided durable and trusted adapters:
-services.AddScoped<IApprovalRequestStore, DurableApprovalRequestStore>();
-services.AddScoped<IApprovalAuthorityResolver, HostApprovalAuthorityResolver>();
-
-services.AddArchenaHumanApproval();
-services.AddScoped<IActionExecutionIdentityResolver, HostActionExecutionIdentityResolver>();
+// Host-provided adapters:
+services.AddScoped<IContextSource, ProjectContextSource>();
+services.AddScoped<IContextSource, TaskContextSource>();
 ```
 
-The identity resolver is a host responsibility. It must use authenticated request or agent execution state and must never trust actor identifiers, authority tokens, runtime profiles or approval decisions supplied by LLM output.
+The host owns source authentication and authorization. Context source adapters must enforce access control before retrieval and return items carrying the exact requested project, repository, task, agent and revision scope.
 
 ## Documentation
 - [Governed action execution architecture](docs/architecture/governed-action-execution.md)
 - [Human approval lifecycle](docs/architecture/human-approval-lifecycle.md)
 - [Agent profile model](docs/architecture/agent-profile-model.md)
 - [Structured task contracts](docs/architecture/structured-task-contracts.md)
+- [Context Intelligence](docs/architecture/context-intelligence.md)
+- [Context Intelligence Security](docs/security/context-intelligence-security.md)
+- [Context assembly diagram](docs/diagrams/context-intelligence.mmd)
 - [Agent authority boundaries](docs/security/agent-authority-boundaries.md)
 - [Action execution security model](docs/security/action-execution-governance.md)
 - [Human approval security model](docs/security/human-approval-lifecycle.md)
@@ -91,7 +101,7 @@ The identity resolver is a host responsibility. It must use authenticated reques
 - One invocation per authorized execution request; no implicit retry after an ambiguous side effect.
 
 ## Status
-A1 governed action execution and A2 human approval lifecycle are implemented. A3 establishes immutable agent profiles and structured task contracts. Deterministic multi-agent orchestration, specialist Markdown definitions and end-to-end traceability remain separate checkpoints.
+A1 governed action execution, A2 human approval, A3 specialist and task contracts, A4 deterministic task orchestration and A5 context intelligence are implemented. Provider-backed context sources and exact model tokenization remain host integration responsibilities.
 
 ## License
 MIT.

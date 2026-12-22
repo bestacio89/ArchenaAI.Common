@@ -1,0 +1,12 @@
+flowchart TD
+    Request[Scoped Context Request] --> Runtime[Runtime Context Assembly]
+    Runtime --> Sources[Registered Context Sources]
+    Sources --> Validate[Validate Project / Repo / Task / Agent / Revision]
+    Validate --> Order[Deterministic Ranking and Deduplication]
+    Order --> Budget{Hard Item and Token Budgets}
+    Budget -->|Fits| Package[Immutable Context Package]
+    Budget -->|Optional item does not fit| Exclude[Record Exclusion Decision]
+    Budget -->|Mandatory item does not fit| Fail[Fail Closed]
+    Exclude --> Package
+    Package --> Agent[Specialist Agent Input]
+    Agent -. no authority grant .-> Governance[A1 / A2 Governed Runtime]
