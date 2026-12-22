@@ -47,12 +47,13 @@ StructuredTaskContract and six mandatory gates; approved specification, plan, ta
 2. Server-side rules: every authoritative business decision and permission is enforced server-side; client checks are never the only control.
 3. Entry points: authentication, authorization, validation, trust boundaries, injection, deserialization and database security.
 4. Personal data: minimisation, purpose, access, retention and logging; synthetic test data; no accidental disclosure.
-5. Web/API: unsafe HTML, CSP, CORS, security headers, authentication/session handling and client-bundle secrets.
+5. Web/API: unsafe HTML, CSP, CORS restricted to approved application origins, security headers, authentication/session handling and client-bundle secrets.
 6. Data integrity: constraints, transactions, concurrency, migration compatibility, destructive operations and backup/restore evidence.
 7. Dependencies: necessity, maintenance, licence compatibility, known vulnerabilities, provenance and lockfile consistency.
-8. Tests: requirement-to-test traceability, negative/boundary/failure coverage, lint/static analysis, build, tests and actual CI evidence.
-9. Architecture: boundaries, public contract compatibility, cancellation, error propagation, coupling and maintainability.
-10. Governance: scope conformity, branch direction, PR size, explanatory commits and required checks.
+8. Cost/resource policy: no new resource type, paid tier or material cost increase without an approved decision; verify applicable cost constraints.
+9. Tests: requirement-to-test traceability, negative/boundary/failure coverage, lint/static analysis, build, tests and actual CI evidence.
+10. Architecture: boundaries, public contract compatibility, cancellation, error propagation, coupling and maintainability.
+11. Governance: scope conformity, branch direction, PR size, explanatory commits and required checks.
 
 ## Stop conditions and escalation
 Return an incomplete or blocked review when the diff baseline or approved specification is unavailable, material validation evidence is stale/missing, a suspected secret cannot be safely assessed, the change crosses an unapproved authority boundary, or review requires write access. Request the missing artefact or human decision; do not improvise.

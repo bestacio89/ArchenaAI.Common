@@ -89,6 +89,8 @@ public sealed class AgentSpecificationContractTests
         content.Should().Contain("PR blocked");
         content.Should().Contain("You review; you do not implement.");
         content.Should().Contain("human QA Authority");
+        content.Should().Contain("paid tier");
+        content.Should().Contain("approved application origins");
     }
 
     [Fact]
