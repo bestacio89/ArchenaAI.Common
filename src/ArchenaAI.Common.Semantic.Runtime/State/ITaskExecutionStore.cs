@@ -23,9 +23,29 @@ public interface ITaskExecutionStore
     /// </summary>
     ValueTask<TaskExecutionSnapshot?> TryTransitionAsync(TaskExecutionTransition transition, CancellationToken cancellationToken);
 
+    /// <summary>Atomically appends rejected QA evidence and transitions the task to ReworkRequired.</summary>
+    ValueTask<TaskExecutionSnapshot?> TryRecordRejectedQaEvidenceAsync(
+        string taskId,
+        long expectedVersion,
+        TaskQualityGateEvidence evidence,
+        DateTimeOffset occurredAt,
+        CancellationToken cancellationToken);
+
     ValueTask<TaskExecutionSnapshot?> TryRecordQaEvidenceAsync(string taskId, long expectedVersion, TaskQualityGateEvidence evidence, CancellationToken cancellationToken);
     ValueTask<TaskExecutionSnapshot?> TryCompleteQaAsync(string taskId, long expectedVersion, DateTimeOffset occurredAt, CancellationToken cancellationToken);
     ValueTask<TaskExecutionSnapshot?> TryApplyHumanDispositionAsync(string taskId, long expectedVersion, TaskAuthorityDecisionEvidence decision, CancellationToken cancellationToken);
+    /// <summary>
+    /// Atomically records trusted reconciliation evidence and leaves ReconciliationRequired.
+    /// SafeToRetry maps to Ready, ExecutionCompleted maps to AwaitingQa (never Completed), and
+    /// ExecutionFailed maps to Failed. Generic transitions out of ReconciliationRequired are forbidden.
+    /// </summary>
+    ValueTask<TaskExecutionSnapshot?> TryReconcileOutcomeAsync(
+        string taskId,
+        long expectedVersion,
+        TaskOutcomeReconciliationEvidence evidence,
+        DateTimeOffset occurredAt,
+        CancellationToken cancellationToken);
+
     ValueTask<TaskExecutionSnapshot?> TryMarkOutcomeUnknownAsync(string taskId, string leaseId, long expectedVersion, DateTimeOffset occurredAt, CancellationToken cancellationToken);
     ValueTask<IReadOnlyList<TaskExecutionSnapshot>> GetSchedulableAsync(int maximumCount, CancellationToken cancellationToken);
 }
