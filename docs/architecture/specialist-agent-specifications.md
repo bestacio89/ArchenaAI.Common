@@ -97,3 +97,27 @@ Profile conformance should verify:
 - no profile metadata is interpreted as an authorization grant.
 
 The A6 tests validate the additive DBA role contract. Host-side Markdown loading, typed profile registration and provider/tool binding remain integration responsibilities for a later host integration checkpoint.
+
+## Operational profile requirements
+
+The nine specialist files are operational instructions for an agent host, not merely role summaries. Each profile defines invocation conditions, an ordered role-specific operating procedure, a review checklist, stop/escalation conditions, a concrete output contract, QA participation, a handoff contract and the human authority boundary. Procedures are specific to the responsibility; a common section structure does not imply identical tools or permissions.
+
+### QA Lead review contract
+
+QA Lead is the independent read-only reviewer for every task and pull request. It inspects the exact diff against the supplied target branch and approved specification artefacts. Its PR output is a findings table with stable REV-01 identifiers, blocking/major/minor severity, file:line, finding, proof and remediation, followed by exactly one verdict: PR OK or PR blocked with blocking IDs. It never edits files, commits, pushes, merges, deploys or approves its own work.
+
+The QA Markdown instruction is not enforcement. The host must bind the QA execution identity to read-only tools and Runtime must reject write or side-effecting actions for that identity. Tests of the Markdown contract cannot prove host binding or Runtime enforcement.
+
+### Role-specific operating expectations
+
+- Business Analyst: approved intent, business rules, ambiguity, acceptance criteria and traceability.
+- QA Lead: independent read-only review, evidence verification, stable findings and explicit verdict.
+- Software Architect: current-state exploration, architecture alternatives, ADRs, contracts and conformance.
+- DBA: integrity-first schema, transaction/concurrency analysis, migration compatibility, query plans and demonstrated recovery.
+- Backend Developer: server-side invariants, authorization, API contracts, side-effect semantics and backend tests.
+- Frontend Developer: approved journeys, interaction states, accessibility, client security and API contract adherence.
+- Fullstack Developer: justified cross-layer scope, end-to-end contracts, specialist handoffs and integrated evidence.
+- AI Engineer: provider capability evidence, untrusted model output, bounded context, evaluation and deterministic Runtime validation.
+- DevOps Engineer: reproducible pipelines, supply-chain controls, approval gates, deployment verification and tested recovery.
+
+The operational procedure, review checklist, stop conditions and output contract in each profile are the source of detailed role behaviour. This document defines shared governance and boundaries.

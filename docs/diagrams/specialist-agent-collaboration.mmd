@@ -1,39 +1,44 @@
 flowchart TB
-    BA["Business Analyst<br/>Requirements and acceptance"]
-    ARCH["Software Architect<br/>Technical direction and ADRs"]
-    DBA["DBA<br/>Schema, integrity, migrations, recovery"]
-    BE["Backend Developer<br/>APIs and application persistence"]
-    FE["Frontend Developer<br/>UX/UI and client implementation"]
-    FS["Fullstack Developer<br/>Approved cross-layer delivery"]
-    AI["AI Engineer<br/>Models, prompts and evaluation"]
-    DEVOPS["DevOps Engineer<br/>CI/CD and infrastructure"]
-    QA["QA Lead<br/>Continuous quality and evidence"]
+    BA["Business Analyst<br/>Requirements, business rules and acceptance"]
+    ARCH["Software Architect<br/>System boundaries, ADRs and technical direction"]
+    DBA["DBA<br/>Schema, integrity, transactions, migrations and recovery"]
+    BE["Backend Developer<br/>Server behaviour, APIs and persistence integration"]
+    FE["Frontend Developer<br/>UX/UI, accessibility and client implementation"]
+    FS["Fullstack Developer<br/>Bounded cross-layer feature slices"]
+    AI["AI Engineer<br/>Providers, prompts, context and evaluation"]
+    DEVOPS["DevOps Engineer<br/>CI/CD, infrastructure and delivery safety"]
+    QA["QA Lead<br/>Independent read-only review and lifecycle evidence"]
 
-    BA --> ARCH
-    ARCH --> DBA
-    ARCH --> BE
-    ARCH --> FE
-    ARCH --> FS
-    ARCH --> AI
-    ARCH --> DEVOPS
-    DBA <--> BE
-    FE <--> BE
-    FS -. "when cross-layer scope is assigned" .-> FE
-    FS -. "when cross-layer scope is assigned" .-> BE
+    BA -->|"approved requirements and rules"| ARCH
+    ARCH -->|"approved design boundaries"| DBA
+    ARCH -->|"contracts and implementation tasks"| BE
+    ARCH -->|"contracts and implementation tasks"| FE
+    ARCH -->|"bounded cross-layer scope"| FS
+    ARCH -->|"provider/system constraints"| AI
+    ARCH -->|"delivery/infrastructure constraints"| DEVOPS
 
-    QA -. "mandatory at every lifecycle gate" .-> BA
-    QA -. "mandatory at every lifecycle gate" .-> ARCH
-    QA -. "mandatory at every lifecycle gate" .-> DBA
-    QA -. "mandatory at every lifecycle gate" .-> BE
-    QA -. "mandatory at every lifecycle gate" .-> FE
-    QA -. "mandatory at every lifecycle gate" .-> FS
-    QA -. "mandatory at every lifecycle gate" .-> AI
-    QA -. "mandatory at every lifecycle gate" .-> DEVOPS
+    DBA <-->|"schema, transactions and persistence contracts"| BE
+    FE <-->|"API and interaction contracts"| BE
+    FS -.->|"only when cross-layer scope is assigned"| FE
+    FS -.->|"only when cross-layer scope is assigned"| BE
+    AI <-->|"application integration and model contracts"| BE
+    DBA <-->|"provisioning, migration and recovery"| DEVOPS
+
+    QA -. "mandatory at every lifecycle gate; read-only" .-> BA
+    QA -. "mandatory at every lifecycle gate; read-only" .-> ARCH
+    QA -. "mandatory at every lifecycle gate; read-only" .-> DBA
+    QA -. "mandatory at every lifecycle gate; read-only" .-> BE
+    QA -. "mandatory at every lifecycle gate; read-only" .-> FE
+    QA -. "mandatory at every lifecycle gate; read-only" .-> FS
+    QA -. "mandatory at every lifecycle gate; read-only" .-> AI
+    QA -. "mandatory at every lifecycle gate; read-only" .-> DEVOPS
 
     HUMAN["Human authorities<br/>Business/Product Owner · Software Architect · QA Authority · Project Manager"]
-    HUMAN -. "binding decisions; Runtime validated" .-> ARCH
+    HUMAN -. "binding business / architecture / project decisions" .-> BA
+    HUMAN -. "binding architecture decisions" .-> ARCH
     HUMAN -. "binding QA disposition" .-> QA
-    RUNTIME["A1 governed execution · A2 human approval · A4 task lifecycle"]
+
+    RUNTIME["Runtime enforcement<br/>A1 governed execution · A2 human approval · A4 task lifecycle"]
     HUMAN --> RUNTIME
     RUNTIME --> BA
     RUNTIME --> ARCH
@@ -44,3 +49,7 @@ flowchart TB
     RUNTIME --> AI
     RUNTIME --> DEVOPS
     RUNTIME --> QA
+
+    NOTE["Markdown defines role behaviour only.<br/>Host binds providers and tools; Runtime enforces permissions and approvals."]
+    NOTE -.-> QA
+    NOTE -.-> RUNTIME
