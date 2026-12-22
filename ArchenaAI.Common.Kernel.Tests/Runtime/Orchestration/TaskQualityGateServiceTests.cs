@@ -102,7 +102,7 @@ public sealed class TaskQualityGateServiceTests
         {
             Version = 8,
             Status = TaskExecutionStatus.ReworkRequired,
-            QaEvidence = [rejectedEvidence],
+            RejectedQaEvidence = [rejectedEvidence],
             FailureCode = "QA_REWORK_REQUIRED",
             FailureReason = "QA Lead rejected gate RiskAssessment."
         };
@@ -120,7 +120,8 @@ public sealed class TaskQualityGateServiceTests
 
         result.Should().Be(rework);
         result!.Status.Should().Be(TaskExecutionStatus.ReworkRequired);
-        result.QaEvidence.Should().ContainSingle().Which.Should().Be(rejectedEvidence);
+        result.QaEvidence.Should().BeEmpty();
+        result.RejectedQaEvidence.Should().ContainSingle().Which.Should().Be(rejectedEvidence);
         store.Verify(x => x.TryTransitionAsync(It.IsAny<TaskExecutionTransition>(), It.IsAny<CancellationToken>()), Times.Never);
         store.Verify(x => x.TryRecordQaEvidenceAsync(It.IsAny<string>(), It.IsAny<long>(),
             It.IsAny<TaskQualityGateEvidence>(), It.IsAny<CancellationToken>()), Times.Never);
