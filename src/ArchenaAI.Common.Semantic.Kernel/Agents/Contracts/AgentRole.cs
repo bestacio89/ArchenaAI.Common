@@ -16,6 +16,6 @@ public enum AgentRole
     DataEngineer,
     ComplianceSpecialist,
     DocumentationSpecialist,
-    DatabaseAdministrator,
-    Custom
+    Custom,
+    DatabaseAdministrator
 }

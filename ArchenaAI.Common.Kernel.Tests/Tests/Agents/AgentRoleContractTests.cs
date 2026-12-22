@@ -18,4 +18,11 @@ public sealed class AgentRoleContractTests
         AgentRole.DatabaseAdministrator.Should().NotBe(AgentRole.BackendDeveloper);
         AgentRole.DatabaseAdministrator.Should().NotBe(AgentRole.DataEngineer);
     }
+
+    [Fact]
+    public void AddingDatabaseAdministrator_PreservesExistingCustomEnumValue()
+    {
+        ((int)AgentRole.Custom).Should().Be(13);
+        ((int)AgentRole.DatabaseAdministrator).Should().Be(14);
+    }
 }
