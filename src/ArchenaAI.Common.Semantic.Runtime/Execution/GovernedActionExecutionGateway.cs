@@ -1,6 +1,7 @@
 using ArchenaAI.Common.MCP.Models;
 using ArchenaAI.Common.MCP.Tribunals;
 using ArchenaAI.Common.Semantic.Kernel.Actions;
+using ArchenaAI.Common.Semantic.Runtime.Approvals;
 using ArchenaAI.Common.Semantic.Runtime.Auditing;
 using ArchenaAI.Common.Semantic.Runtime.Governance;
 using ArchenaAI.Common.Semantic.Runtime.Identity;

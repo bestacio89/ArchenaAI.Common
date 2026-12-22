@@ -23,10 +23,7 @@ public sealed class RepositoryReadAction : IGovernedAction
     public ActionDescriptor Descriptor { get; } = new(
         "repository.read",
         "Read repository metadata",
-        new Dictionary<string, string>
-        {
-            ["path"] = "Repository-relative path"
-        });
+        new Dictionary<string, string> { ["path"] = "Repository-relative path" });
 
     public ActionGovernanceDescriptor Governance { get; } = new()
     {
@@ -36,10 +33,7 @@ public sealed class RepositoryReadAction : IGovernedAction
         TargetComponent = "Repository",
         OriginLayer = "Application",
         TargetLayer = "Application",
-        ResponsibilityDomains = new HashSet<string>(StringComparer.Ordinal)
-        {
-            "Architecture"
-        },
+        ResponsibilityDomains = new HashSet<string>(StringComparer.Ordinal) { "Architecture" },
         RequiresHumanApproval = false,
         RiskClassification = "ReadOnly"
     };
@@ -47,7 +41,6 @@ public sealed class RepositoryReadAction : IGovernedAction
     public Task<object?> ExecuteAsync(IActionContext context, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        // Implement the bounded repository read here.
         return Task.FromResult<object?>(null);
     }
 }
@@ -67,7 +60,9 @@ The action's declared capability must be granted by both the authority token and
 
 Set RequiresHumanApproval when the action itself requires approval. The Runtime also checks the granted capability's CapabilityConstraints.RequiresHumanApproval flag.
 
-Until a trusted approval validator is registered, approval-required actions are denied. Do not weaken this default to make an action executable.
+For approval-required actions, the host must configure a durable IApprovalRequestStore, a trusted IApprovalAuthorityResolver and AddArchenaHumanApproval. The identity resolver may supply typed ApprovalEvidence only from trusted host state after a human decision. Evidence must not be copied from action arguments.
+
+The default fingerprint provider supports JSON values, strings, booleans, numeric primitives, GUIDs, date/time values, dictionaries and sequences. Unsupported CLR objects are rejected. Normalize complex action arguments into stable JSON values before creating the ActionExecutionRequest, or provide a separately reviewed deterministic fingerprint provider.
 
 ## Idempotency and side effects
 
@@ -75,12 +70,15 @@ The gateway does not retry action implementations. Actions that call external sy
 
 ## Registration and composition
 
-Register actions in the Kernel's scoped ActionRegistry. Register the Runtime and a trusted identity resolver in the host:
+Register actions in the Kernel's scoped ActionRegistry. Register the Runtime and host trust adapters:
 
 ```csharp
 services.AddArchenaKernel(configuration);
 services.AddArchenaSemanticRuntime();
 services.AddScoped<IActionExecutionIdentityResolver, HostActionExecutionIdentityResolver>();
+services.AddScoped<IApprovalRequestStore, DurableApprovalRequestStore>();
+services.AddScoped<IApprovalAuthorityResolver, HostApprovalAuthorityResolver>();
+services.AddArchenaHumanApproval();
 ```
 
-The host identity resolver must resolve the actor, authority and runtime profile from authenticated state, not from action arguments.
+The host identity resolver must resolve actor, authority, runtime profile and approval evidence from authenticated state, not from action arguments.

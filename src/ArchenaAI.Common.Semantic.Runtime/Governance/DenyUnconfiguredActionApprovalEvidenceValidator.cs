@@ -1,21 +1,27 @@
 using ArchenaAI.Common.Semantic.Kernel.Actions;
+using ArchenaAI.Common.Semantic.Runtime.Approvals;
 using ArchenaAI.Common.Semantic.Runtime.Identity;
 
 namespace ArchenaAI.Common.Semantic.Runtime.Governance;
 
-/// <summary>Rejects approval-required actions until a trusted approval validator is configured.</summary>
+/// <summary>Rejects approval-required actions until a durable approval lifecycle is configured.</summary>
 public sealed class DenyUnconfiguredActionApprovalEvidenceValidator : IActionApprovalEvidenceValidator
 {
-    public ValueTask<bool> IsValidAsync(
+    public ValueTask<ApprovalValidationResult> ValidateAsync(
+        ActionExecutionRequest request,
         ActionGovernanceDescriptor action,
         ActionExecutionIdentity identity,
-        string correlationId,
         CancellationToken cancellationToken)
     {
+        ArgumentNullException.ThrowIfNull(request);
         ArgumentNullException.ThrowIfNull(action);
         ArgumentNullException.ThrowIfNull(identity);
-        ArgumentException.ThrowIfNullOrWhiteSpace(correlationId);
         cancellationToken.ThrowIfCancellationRequested();
-        return ValueTask.FromResult(false);
+        return ValueTask.FromResult(new ApprovalValidationResult
+        {
+            IsApprovedAndConsumed = false,
+            ErrorCode = "HUMAN_APPROVAL_REQUIRED",
+            ErrorMessage = "A durable human approval lifecycle is not configured."
+        });
     }
 }

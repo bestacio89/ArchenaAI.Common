@@ -256,11 +256,15 @@ public sealed class GovernedActionExecutionGatewayTests
 
     private sealed class AllowApprovalValidator : IActionApprovalEvidenceValidator
     {
-        public ValueTask<bool> IsValidAsync(
+        public ValueTask<ArchenaAI.Common.Semantic.Runtime.Approvals.ApprovalValidationResult> ValidateAsync(
+            ActionExecutionRequest request,
             ActionGovernanceDescriptor action,
             ActionExecutionIdentity identity,
-            string correlationId,
-            CancellationToken cancellationToken) => ValueTask.FromResult(true);
+            CancellationToken cancellationToken) =>
+            ValueTask.FromResult(new ArchenaAI.Common.Semantic.Runtime.Approvals.ApprovalValidationResult
+            {
+                IsApprovedAndConsumed = true
+            });
     }
 
     private sealed class RecordingAuditSink : IActionExecutionAuditSink
