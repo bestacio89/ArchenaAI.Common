@@ -17,8 +17,14 @@ This matrix describes the behavioral tests added for A4 deterministic task orche
 | QA | Accepted evidence for one of several mandatory gates | Evidence is persisted; task remains AwaitingQa |
 | QA | Final missing gate is accepted | Dedicated QA completion operation advances to AwaitingAuthority |
 | QA | Evidence comes from an unregistered or non-QA Lead profile | Evidence is rejected before persistence |
+| QA | QA Lead rejects a mandatory gate | Rejected evidence and `ReworkRequired` are persisted through one atomic store operation; generic transition is not used |
 | Human disposition | Trusted validator accepts a QA Authority decision | Decision is persisted through the dedicated disposition operation |
 | Human disposition | Trusted validator rejects the decision | No disposition write is attempted |
+| Reconciliation | Trusted validator accepts safe-to-retry evidence | Dedicated store operation atomically persists evidence and returns task to `Ready` |
+| Reconciliation | Trusted validator confirms execution completed | Task advances to `AwaitingQa`, never directly to `Completed` |
+| Reconciliation | Trusted validator confirms execution failed | Task advances to `Failed` |
+| Reconciliation | Validator rejects evidence or evidence is incomplete | No reconciliation store write is attempted |
+| Reconciliation | Generic state-machine transition is attempted from `ReconciliationRequired` | Every generic outgoing transition is rejected |
 
 ## Test execution
 
@@ -49,6 +55,8 @@ These unit tests verify Runtime behavior and the calls made to `ITaskExecutionSt
 - Atomic persistence of QA completion and human disposition with their state transitions.
 - Expired pre-invocation claims versus expired Running leases.
 - Rejection of generic transitions into `AwaitingAuthority` and `Completed`.
-- Fail-closed reconciliation of `OutcomeUnknown`, without automatic retry.
+- Atomic persistence of rejected QA evidence with `ReworkRequired`.
+- Rejection of every generic transition out of `ReconciliationRequired`.
+- Atomic persistence of reconciliation evidence and outcome mapping (`Ready`, `AwaitingQa`, or `Failed`) without automatic retry.
 
 A mock-based unit test must never be treated as evidence that these persistence guarantees hold. Production adapters must be tested against their actual database and transaction semantics.
