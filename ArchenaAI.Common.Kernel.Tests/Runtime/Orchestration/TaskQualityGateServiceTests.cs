@@ -92,7 +92,12 @@ public sealed class TaskQualityGateServiceTests
     public async Task RecordEvidenceAsync_ShouldPersistRejectedEvidenceAtomicallyWithReworkTransition()
     {
         var contract = TestTaskContract.Create("task-1");
-        var snapshot = Snapshot(contract, TaskExecutionStatus.AwaitingQa, 7);
+        var priorAccepted = Evidence("task-1", TaskQualityGate.RequirementsAnalysis);
+        var snapshot = Snapshot(contract, TaskExecutionStatus.AwaitingQa, 7) with
+        {
+            QaEvidence = [priorAccepted],
+            QaEvidenceHistory = [priorAccepted]
+        };
         var rejectedEvidence = Evidence("task-1", TaskQualityGate.RiskAssessment) with
         {
             Accepted = false,
@@ -102,6 +107,8 @@ public sealed class TaskQualityGateServiceTests
         {
             Version = 8,
             Status = TaskExecutionStatus.ReworkRequired,
+            QaEvidence = [],
+            QaEvidenceHistory = [priorAccepted],
             RejectedQaEvidence = [rejectedEvidence],
             FailureCode = "QA_REWORK_REQUIRED",
             FailureReason = "QA Lead rejected gate RiskAssessment."
@@ -121,6 +128,7 @@ public sealed class TaskQualityGateServiceTests
         result.Should().Be(rework);
         result!.Status.Should().Be(TaskExecutionStatus.ReworkRequired);
         result.QaEvidence.Should().BeEmpty();
+        result.QaEvidenceHistory.Should().ContainSingle().Which.Should().Be(priorAccepted);
         result.RejectedQaEvidence.Should().ContainSingle().Which.Should().Be(rejectedEvidence);
         store.Verify(x => x.TryTransitionAsync(It.IsAny<TaskExecutionTransition>(), It.IsAny<CancellationToken>()), Times.Never);
         store.Verify(x => x.TryRecordQaEvidenceAsync(It.IsAny<string>(), It.IsAny<long>(),
@@ -168,6 +176,55 @@ public sealed class TaskQualityGateServiceTests
 
         result.Should().Be(completed);
         result!.Status.Should().Be(TaskExecutionStatus.Completed);
+        validator.VerifyAll();
+        store.VerifyAll();
+    }
+
+    [Fact]
+    public async Task ApplyHumanDispositionAsync_ShouldClearActiveQaEvidenceWhenHumanAuthorityRejectsDisposition()
+    {
+        var contract = TestTaskContract.Create("task-1");
+        var acceptedEvidence = Enum.GetValues<TaskQualityGate>()
+            .Select(gate => Evidence("task-1", gate))
+            .ToArray();
+        var snapshot = Snapshot(contract, TaskExecutionStatus.AwaitingAuthority, 30) with
+        {
+            QaEvidence = acceptedEvidence,
+            QaEvidenceHistory = acceptedEvidence
+        };
+        var decision = new TaskAuthorityDecisionEvidence
+        {
+            DecisionId = "decision-rework",
+            TaskId = "task-1",
+            HumanActorId = "human-qa-1",
+            AuthorityId = "authority-qa",
+            AuthorityRole = HumanAuthorityRole.QaAuthority,
+            Approved = false,
+            Reason = "The implementation requires further work.",
+            DecidedAt = DateTimeOffset.UtcNow
+        };
+        var rework = snapshot with
+        {
+            Version = 31,
+            Status = TaskExecutionStatus.ReworkRequired,
+            QaEvidence = [],
+            HumanQaDisposition = decision
+        };
+        var store = new Mock<ITaskExecutionStore>(MockBehavior.Strict);
+        store.Setup(x => x.GetAsync("task-1", It.IsAny<CancellationToken>())).ReturnsAsync(snapshot);
+        var validator = new Mock<ITaskAuthorityDecisionValidator>(MockBehavior.Strict);
+        validator.Setup(x => x.ValidateQaAuthorityAsync(decision, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(true);
+        store.Setup(x => x.TryApplyHumanDispositionAsync("task-1", 30, decision, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(rework);
+        var service = new TaskQualityGateService(store.Object, new AgentProfileRegistry(), validator.Object, TimeProvider.System);
+
+        var result = await service.ApplyHumanDispositionAsync("task-1", 30, decision, CancellationToken.None);
+
+        result.Should().Be(rework);
+        result!.Status.Should().Be(TaskExecutionStatus.ReworkRequired);
+        result.QaEvidence.Should().BeEmpty();
+        result.QaEvidenceHistory.Should().BeEquivalentTo(acceptedEvidence);
         validator.VerifyAll();
         store.VerifyAll();
     }
