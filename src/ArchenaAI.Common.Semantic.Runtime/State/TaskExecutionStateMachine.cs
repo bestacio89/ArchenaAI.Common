@@ -17,7 +17,7 @@ public static class TaskExecutionStateMachine
             [TaskExecutionStatus.AwaitingAuthority] = [TaskExecutionStatus.Completed, TaskExecutionStatus.ReworkRequired],
             [TaskExecutionStatus.CancelRequested] = [TaskExecutionStatus.Cancelled, TaskExecutionStatus.OutcomeUnknown],
             [TaskExecutionStatus.OutcomeUnknown] = [TaskExecutionStatus.ReconciliationRequired],
-            [TaskExecutionStatus.ReconciliationRequired] = [TaskExecutionStatus.Ready, TaskExecutionStatus.Completed, TaskExecutionStatus.Failed]
+            // ReconciliationRequired has no generic outgoing edge; only TryReconcileOutcomeAsync may resolve it.
         };
 
     public static bool CanTransition(TaskExecutionStatus current, TaskExecutionStatus target) =>
