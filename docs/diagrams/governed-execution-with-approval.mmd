@@ -1,0 +1,34 @@
+sequenceDiagram
+    autonumber
+    participant Agent as Agent / Planner
+    participant Gateway as Governed Gateway
+    participant Host as Trusted Host Identity
+    participant Approval as Human Approval Service
+    participant Ledger as Durable Approval Ledger
+    participant Human as Authorized Human
+    participant Action as Governed Action
+    Agent->>Gateway: ActionExecutionRequest
+    Gateway->>Host: Resolve identity and evidence
+    Host-->>Gateway: Actor, authority, profile, optional evidence
+    Gateway->>Gateway: Authority and MCP policy checks
+    Gateway->>Approval: Validate exact request
+    alt Evidence missing
+        Approval->>Ledger: Create or get pending request
+        Ledger-->>Approval: Pending + request ID
+        Approval-->>Gateway: Approval required
+        Gateway-->>Agent: No action invocation
+        Human->>Approval: Approve or reject request
+        Approval->>Ledger: Atomic decision transition
+    else Evidence supplied
+        Approval->>Ledger: Load request and decision
+        Approval->>Approval: Recompute exact fingerprint
+        Approval->>Ledger: Atomic Approved -> Consumed
+        Ledger-->>Approval: Claim result
+        Approval-->>Gateway: Consumed or denied
+        alt Consumed
+            Gateway->>Action: Invoke once
+            Action-->>Gateway: Result
+        else Denied
+            Gateway-->>Agent: No action invocation
+        end
+    end

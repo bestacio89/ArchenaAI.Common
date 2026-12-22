@@ -9,6 +9,7 @@ public sealed record ActionExecutionResult
     public object? Output { get; init; }
     public string? ErrorCode { get; init; }
     public string? ErrorMessage { get; init; }
+    public string? ApprovalRequestId { get; init; }
     public bool AuditRecorded { get; init; } = true;
     public bool Succeeded => Status == ActionExecutionStatus.Succeeded;
 }

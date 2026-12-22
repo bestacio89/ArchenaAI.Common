@@ -1,0 +1,12 @@
+stateDiagram-v2
+    [*] --> Pending: Request created
+    Pending --> Approved: Authorized human approves
+    Pending --> Rejected: Authorized human rejects
+    Pending --> Cancelled: Requester cancels
+    Pending --> Expired: Request TTL elapsed
+    Approved --> Consumed: Atomic single-use claim
+    Approved --> Expired: Approval TTL elapsed
+    Rejected --> [*]
+    Cancelled --> [*]
+    Expired --> [*]
+    Consumed --> [*]

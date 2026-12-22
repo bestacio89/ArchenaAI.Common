@@ -9,7 +9,7 @@ ArchenaAI is designed around deterministic execution boundaries: language models
 | Project | Responsibility |
 |---|---|
 | ArchenaAI.Common.Semantic.Kernel | Skills, pipelines, action contracts, action metadata, memory integration and LLM connectors |
-| ArchenaAI.Common.Semantic.Runtime | Trusted execution identity, governed action gateway, audit integration and runtime coordination |
+| ArchenaAI.Common.Semantic.Runtime | Trusted execution identity, governed action gateway, human approval lifecycle, audit integration and runtime coordination |
 | ArchenaAI.Common.MCP | Runtime profiles, capabilities, authority contracts, policy evaluators and tribunal |
 
 The Runtime project integrates Kernel and MCP. Kernel does not reference MCP, keeping semantic contracts independent from the governance implementation. Kernel-only composition registers a deny-only action gateway; actions remain disabled until AddArchenaSemanticRuntime replaces that fallback with the governed gateway.
@@ -25,18 +25,37 @@ The gateway requires:
 - A runtime profile that allows the requested capability.
 - The mandatory MCP capability authorization evaluator.
 - Revocation validation for revocable authority tokens.
-- Valid human approval evidence when action metadata or capability constraints require it.
+- A valid, request-bound and single-use human approval when action metadata or capability constraints require it.
 - A successful pre-execution audit write.
 
-Unconfigured or unresolved security dependencies fail closed. The default revocation validator rejects revocable tokens until a host supplies a revocation store. The default approval validator rejects approval-required actions until the A2 approval lifecycle is implemented and registered.
+Unconfigured or unresolved security dependencies fail closed. The default revocation validator rejects revocable tokens until a host supplies a revocation store. The default approval validator rejects approval-required actions until the host configures the A2 durable approval lifecycle.
 
-The default logging audit sink is operational telemetry, not an immutable or regulated audit store. Production hosts should replace it with a durable implementation.
+The default logging audit sink is operational telemetry, not an immutable or regulated audit store. The approval ledger is separate and authoritative for human decisions.
+
+## Human approval
+
+A2 adds a Runtime-owned human approval lifecycle:
+- Human principals and approver authority are resolved by the host.
+- Self-approval and self-rejection are prohibited.
+- Approval is bound to the exact action, capability, requester, authority token, correlation ID, input and canonical arguments.
+- Pending and approved requests expire.
+- Decisions are immutable and attributable.
+- An approved request is atomically consumed once before action invocation.
+- A durable host-provided IApprovalRequestStore is mandatory; no in-memory production fallback is registered.
+
+See [Human approval lifecycle](docs/architecture/human-approval-lifecycle.md), [approval security model](docs/security/human-approval-lifecycle.md), and the [versioned diagrams](docs/diagrams/).
 
 ## Composition
 
 ```csharp
 services.AddArchenaKernel(configuration);
 services.AddArchenaSemanticRuntime();
+
+// Host-provided durable and trusted adapters:
+services.AddScoped<IApprovalRequestStore, DurableApprovalRequestStore>();
+services.AddScoped<IApprovalAuthorityResolver, HostApprovalAuthorityResolver>();
+
+services.AddArchenaHumanApproval();
 services.AddScoped<IActionExecutionIdentityResolver, HostActionExecutionIdentityResolver>();
 ```
 
@@ -45,8 +64,10 @@ The identity resolver is a host responsibility. It must use authenticated reques
 ## Documentation
 
 - [Governed action execution architecture](docs/architecture/governed-action-execution.md)
+- [Human approval lifecycle](docs/architecture/human-approval-lifecycle.md)
 - [Action execution security model](docs/security/action-execution-governance.md)
-- [Authoring governed actions](docs/development/action-authoring.md)
+- [Human approval security model](docs/security/human-approval-lifecycle.md)
+- [Governed action authoring](docs/development/action-authoring.md)
 - [Semantic Kernel documentation](src/ArchenaAI.Common.Semantic.Kernel/README.md)
 - [Semantic Runtime documentation](src/ArchenaAI.Common.Semantic.Runtime/README.md)
 - [MCP governance documentation](src/ArchenaAI.Common.MCP/README.md)

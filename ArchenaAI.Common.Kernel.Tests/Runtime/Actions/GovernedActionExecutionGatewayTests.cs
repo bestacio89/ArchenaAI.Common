@@ -125,6 +125,27 @@ public sealed class GovernedActionExecutionGatewayTests
     }
 
     [Fact]
+    public async Task ExecuteAsync_WhenApprovalIsPending_ReturnsRequestIdWithoutInvocation()
+    {
+        var action = new TestGovernedAction(requiresApproval: true);
+        var registry = new ActionRegistry();
+        registry.Register(action);
+        var audit = new RecordingAuditSink();
+        var gateway = CreateGateway(
+            registry,
+            CreateIdentity(),
+            audit,
+            approvalValidator: new PendingApprovalValidator());
+
+        var result = await gateway.ExecuteAsync(CreateRequest(), CancellationToken.None);
+
+        result.Status.Should().Be(ActionExecutionStatus.ApprovalRequired);
+        result.ApprovalRequestId.Should().Be("approval-request-123");
+        action.InvocationCount.Should().Be(0);
+        audit.Records.Should().Contain(record => record.ApprovalRequestId == "approval-request-123");
+    }
+
+    [Fact]
     public async Task ExecuteAsync_WhenAuthorizationAuditFails_DoesNotInvokeAction()
     {
         var action = new TestGovernedAction();
@@ -256,11 +277,31 @@ public sealed class GovernedActionExecutionGatewayTests
 
     private sealed class AllowApprovalValidator : IActionApprovalEvidenceValidator
     {
-        public ValueTask<bool> IsValidAsync(
+        public ValueTask<ArchenaAI.Common.Semantic.Runtime.Approvals.ApprovalValidationResult> ValidateAsync(
+            ActionExecutionRequest request,
             ActionGovernanceDescriptor action,
             ActionExecutionIdentity identity,
-            string correlationId,
-            CancellationToken cancellationToken) => ValueTask.FromResult(true);
+            CancellationToken cancellationToken) =>
+            ValueTask.FromResult(new ArchenaAI.Common.Semantic.Runtime.Approvals.ApprovalValidationResult
+            {
+                IsApprovedAndConsumed = true
+            });
+    }
+
+    private sealed class PendingApprovalValidator : IActionApprovalEvidenceValidator
+    {
+        public ValueTask<ArchenaAI.Common.Semantic.Runtime.Approvals.ApprovalValidationResult> ValidateAsync(
+            ActionExecutionRequest request,
+            ActionGovernanceDescriptor action,
+            ActionExecutionIdentity identity,
+            CancellationToken cancellationToken) =>
+            ValueTask.FromResult(new ArchenaAI.Common.Semantic.Runtime.Approvals.ApprovalValidationResult
+            {
+                IsApprovedAndConsumed = false,
+                ApprovalRequestId = "approval-request-123",
+                ErrorCode = "HUMAN_APPROVAL_REQUIRED",
+                ErrorMessage = "Human approval is pending."
+            });
     }
 
     private sealed class RecordingAuditSink : IActionExecutionAuditSink

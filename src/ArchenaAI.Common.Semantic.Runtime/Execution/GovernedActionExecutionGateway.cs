@@ -1,6 +1,7 @@
 using ArchenaAI.Common.MCP.Models;
 using ArchenaAI.Common.MCP.Tribunals;
 using ArchenaAI.Common.Semantic.Kernel.Actions;
+using ArchenaAI.Common.Semantic.Runtime.Approvals;
 using ArchenaAI.Common.Semantic.Runtime.Auditing;
 using ArchenaAI.Common.Semantic.Runtime.Governance;
 using ArchenaAI.Common.Semantic.Runtime.Identity;
@@ -154,11 +155,11 @@ public sealed class GovernedActionExecutionGateway : IActionExecutionGateway
 
         if (approvalRequired)
         {
-            bool approvalValid;
+            ApprovalValidationResult approval;
             try
             {
-                approvalValid = await _approvalValidator.IsValidAsync(
-                    descriptor, identity, request.CorrelationId, cancellationToken).ConfigureAwait(false);
+                approval = await _approvalValidator.ValidateAsync(
+                    request, descriptor, identity, cancellationToken).ConfigureAwait(false);
             }
             catch (OperationCanceledException) { throw; }
             catch (Exception exception)
@@ -169,12 +170,19 @@ public sealed class GovernedActionExecutionGateway : IActionExecutionGateway
                     cancellationToken).ConfigureAwait(false);
             }
 
-            if (!approvalValid)
+            if (!approval.IsApprovedAndConsumed)
             {
-                return await DenyAsync(request, identity.ActorId, ActionExecutionStatus.ApprovalRequired,
-                    "HUMAN_APPROVAL_REQUIRED",
-                    "This action requires valid human approval before execution.",
-                    cancellationToken).ConfigureAwait(false);
+                var status = string.Equals(
+                    approval.ErrorCode, "HUMAN_APPROVAL_REQUIRED", StringComparison.Ordinal)
+                    ? ActionExecutionStatus.ApprovalRequired
+                    : ActionExecutionStatus.Denied;
+                var denied = await DenyAsync(
+                    request, identity.ActorId, status,
+                    approval.ErrorCode ?? "APPROVAL_VALIDATION_FAILED",
+                    approval.ErrorMessage ?? "A valid, unused human approval is required.",
+                    cancellationToken,
+                    approval.ApprovalRequestId).ConfigureAwait(false);
+                return denied with { ApprovalRequestId = approval.ApprovalRequestId };
             }
         }
 
@@ -264,12 +272,14 @@ public sealed class GovernedActionExecutionGateway : IActionExecutionGateway
 
     private async ValueTask<ActionExecutionResult> DenyAsync(
         ActionExecutionRequest request, string? actorId, ActionExecutionStatus status,
-        string errorCode, string errorMessage, CancellationToken cancellationToken)
+        string errorCode, string errorMessage, CancellationToken cancellationToken,
+        string? approvalRequestId = null)
     {
         var auditRecorded = await TryWriteOutcomeAsync(
             request, actorId,
             status == ActionExecutionStatus.ApprovalRequired ? "ActionApprovalRequired" : "ActionDenied",
-            status, $"{errorCode}: {errorMessage}", cancellationToken).ConfigureAwait(false);
+            status, $"{errorCode}: {errorMessage}", cancellationToken,
+            approvalRequestId: approvalRequestId).ConfigureAwait(false);
         return new ActionExecutionResult
         {
             Status = status,
@@ -277,6 +287,7 @@ public sealed class GovernedActionExecutionGateway : IActionExecutionGateway
             CorrelationId = request.CorrelationId,
             ErrorCode = errorCode,
             ErrorMessage = errorMessage,
+            ApprovalRequestId = approvalRequestId,
             AuditRecorded = auditRecorded
         };
     }
@@ -285,12 +296,13 @@ public sealed class GovernedActionExecutionGateway : IActionExecutionGateway
         ActionExecutionRequest request, string? actorId, string eventName,
         ActionExecutionStatus status, string detail, CancellationToken cancellationToken,
         ActionExecutionIdentity? identity = null,
-        ActionGovernanceDescriptor? descriptor = null)
+        ActionGovernanceDescriptor? descriptor = null,
+        string? approvalRequestId = null)
     {
         try
         {
             await _auditSink.WriteAsync(
-                CreateAudit(request, actorId, eventName, status, detail, identity, descriptor),
+                CreateAudit(request, actorId, eventName, status, detail, identity, descriptor, approvalRequestId),
                 cancellationToken).ConfigureAwait(false);
             return true;
         }
@@ -302,7 +314,8 @@ public sealed class GovernedActionExecutionGateway : IActionExecutionGateway
         ActionExecutionRequest request, string? actorId, string eventName,
         ActionExecutionStatus status, string detail,
         ActionExecutionIdentity? identity = null,
-        ActionGovernanceDescriptor? descriptor = null) =>
+        ActionGovernanceDescriptor? descriptor = null,
+        string? approvalRequestId = null) =>
         new()
         {
             ActionName = request.ActionName,
@@ -315,6 +328,8 @@ public sealed class GovernedActionExecutionGateway : IActionExecutionGateway
             RuntimeProfileName = identity?.RuntimeProfile.Name,
             CapabilityId = descriptor?.CapabilityId,
             ApprovalEvidencePresent = identity?.ApprovalEvidence is not null,
+            ApprovalRequestId = approvalRequestId ?? identity?.ApprovalEvidence?.RequestId,
+            ApprovalDecisionId = identity?.ApprovalEvidence?.DecisionId,
             Status = status,
             Detail = detail
         };

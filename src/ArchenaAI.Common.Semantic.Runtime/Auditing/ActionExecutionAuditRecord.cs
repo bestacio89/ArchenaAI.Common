@@ -15,6 +15,8 @@ public sealed record ActionExecutionAuditRecord
     public string? RuntimeProfileName { get; init; }
     public string? CapabilityId { get; init; }
     public bool ApprovalEvidencePresent { get; init; }
+    public string? ApprovalRequestId { get; init; }
+    public string? ApprovalDecisionId { get; init; }
     public ActionExecutionStatus? Status { get; init; }
     public string? Detail { get; init; }
 }

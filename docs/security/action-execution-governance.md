@@ -31,18 +31,22 @@ The planner request intentionally excludes actor ID, authority token, profile an
 - Revocation status is established.
 - The runtime profile allows the capability.
 - Exactly one mandatory AEG-SEC-AUTH001 evaluator is registered and approves the grant.
-- Required approval evidence is validated.
+- Required approval evidence is validated against the exact request and atomically consumed.
 - The authorization audit event is recorded before invocation.
 
 The tribunal always evaluates the mandatory authority rule regardless of EnabledRuleIds. Missing or duplicate mandatory evaluators fail closed.
 
+## Human approval
+
+A2 implements human approval as a Runtime-owned lifecycle backed by a host-provided durable ledger. The host resolves human principals and approver authority. Self-approval and self-rejection are prohibited. The approval request binds to the action ID, capability, requester, authority token, correlation ID, input and canonical arguments.
+
+Approval evidence is typed and supplied only through trusted host execution identity. The Runtime recomputes the fingerprint and requires an atomic Approved -> Consumed transition before action invocation. Pending and approved requests expire; decisions cannot be overwritten or replayed.
+
+The default validator continues to deny approval-required actions until AddArchenaHumanApproval is registered with a durable IApprovalRequestStore and trusted IApprovalAuthorityResolver. No in-memory production fallback is provided. See [Human Approval Security Model](human-approval-lifecycle.md).
+
 ## Revocation
 
 The Revocable property indicates whether a token can be revoked; it does not reveal whether the token has been revoked. Until a host supplies a revocation validator backed by an authoritative store, the default validator rejects revocable tokens.
-
-## Human approval
-
-An action or capability may require human approval. A1 defines and enforces the validation boundary, but does not create approval decisions or issue evidence. The default validator denies every approval-required action. A2 will provide authority-owner resolution, approval requests, decisions, expiry and durable evidence.
 
 ## Audit behaviour
 
@@ -50,7 +54,7 @@ The gateway records authorization before invocation. If that write fails, no sid
 
 It then records completion or failure. A post-execution audit failure cannot undo an already completed action; the result reports Succeeded with AuditRecorded = false and a specific error code.
 
-The default logging sink is not immutable and does not provide regulated retention. Production hosts must provide a durable audit sink.
+The default logging sink is not immutable and does not provide regulated retention. The approval ledger is a separate authoritative store for human decisions.
 
 ## Failure semantics
 

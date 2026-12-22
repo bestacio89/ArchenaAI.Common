@@ -1,5 +1,6 @@
 using ArchenaAI.Common.MCP.Abstractions;
 using ArchenaAI.Common.MCP.Models;
+using ArchenaAI.Common.Semantic.Runtime.Approvals;
 
 namespace ArchenaAI.Common.Semantic.Runtime.Identity;
 
@@ -10,6 +11,6 @@ public sealed record ActionExecutionIdentity
     public string? AgentId { get; init; }
     public required IAuthorityToken Authority { get; init; }
     public required McpRuntimeProfile RuntimeProfile { get; init; }
-    /// <summary>Opaque approval evidence supplied by a trusted approval subsystem.</summary>
-    public object? ApprovalEvidence { get; init; }
+    /// <summary>Typed evidence from the trusted approval subsystem; never accepted from LLM arguments.</summary>
+    public ApprovalEvidence? ApprovalEvidence { get; init; }
 }
