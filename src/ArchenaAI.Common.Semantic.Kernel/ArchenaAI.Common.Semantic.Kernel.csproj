@@ -17,8 +17,7 @@
     <PackageReference Include="Franz.Common.Logging" />
     <PackageReference Include="Franz.Common.Messaging" />
     <PackageReference Include="Franz.Common.Messaging.Kafka" />
-    <PackageReference Include="Franz.Common.Http" />
-    <PackageReference Include="Franz.Common.Http.Refit" />
+    <PackageReference Include="Refit" />
     <PackageReference Include="Franz.Common.Hosting" />
     <PackageReference Include="Franz.Common.DependencyInjection" />
   </ItemGroup>
