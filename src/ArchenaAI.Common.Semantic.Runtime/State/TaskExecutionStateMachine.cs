@@ -12,9 +12,9 @@ public static class TaskExecutionStateMachine
             [TaskExecutionStatus.Claimed] = [TaskExecutionStatus.Running, TaskExecutionStatus.Ready, TaskExecutionStatus.Cancelled],
             [TaskExecutionStatus.Running] = [TaskExecutionStatus.AwaitingInput, TaskExecutionStatus.AwaitingQa, TaskExecutionStatus.Failed, TaskExecutionStatus.OutcomeUnknown, TaskExecutionStatus.CancelRequested],
             [TaskExecutionStatus.AwaitingInput] = [TaskExecutionStatus.Ready, TaskExecutionStatus.Cancelled],
-            [TaskExecutionStatus.AwaitingQa] = [TaskExecutionStatus.ReworkRequired, TaskExecutionStatus.AwaitingAuthority, TaskExecutionStatus.Failed],
+            [TaskExecutionStatus.AwaitingQa] = [TaskExecutionStatus.ReworkRequired, TaskExecutionStatus.AwaitingAuthority],
             [TaskExecutionStatus.ReworkRequired] = [TaskExecutionStatus.Ready, TaskExecutionStatus.Cancelled],
-            [TaskExecutionStatus.AwaitingAuthority] = [TaskExecutionStatus.Completed, TaskExecutionStatus.ReworkRequired, TaskExecutionStatus.Failed],
+            [TaskExecutionStatus.AwaitingAuthority] = [TaskExecutionStatus.Completed, TaskExecutionStatus.ReworkRequired],
             [TaskExecutionStatus.CancelRequested] = [TaskExecutionStatus.Cancelled, TaskExecutionStatus.OutcomeUnknown],
             [TaskExecutionStatus.OutcomeUnknown] = [TaskExecutionStatus.ReconciliationRequired],
             [TaskExecutionStatus.ReconciliationRequired] = [TaskExecutionStatus.Ready, TaskExecutionStatus.Completed, TaskExecutionStatus.Failed]

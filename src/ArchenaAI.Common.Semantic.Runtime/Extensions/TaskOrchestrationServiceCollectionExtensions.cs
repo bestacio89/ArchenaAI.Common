@@ -7,7 +7,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace ArchenaAI.Common.Semantic.Runtime.Extensions;
 
-/// <summary>Registers deterministic task orchestration; durable store and executor remain host-owned.</summary>
+/// <summary>Registers deterministic task orchestration; durable store, executor and authority validator remain host-owned.</summary>
 public static class TaskOrchestrationServiceCollectionExtensions
 {
     public static IServiceCollection AddArchenaTaskOrchestration(
@@ -18,12 +18,12 @@ public static class TaskOrchestrationServiceCollectionExtensions
         var options = new TaskExecutionOptions();
         configure?.Invoke(options);
         options.Validate();
-
         services.TryAddSingleton(options);
         services.TryAddSingleton<TimeProvider>(TimeProvider.System);
         services.TryAddScoped<RuntimeOrchestrator>();
         services.TryAddScoped<RuntimeScheduler>();
         services.TryAddScoped<ExecutionEngine>();
+        services.TryAddScoped<TaskQualityGateService>();
         return services;
     }
 }

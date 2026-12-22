@@ -13,12 +13,13 @@ public sealed record TaskExecutionSnapshot
     public required long Version { get; init; }
     public required DateTimeOffset CreatedAt { get; init; }
     public required DateTimeOffset UpdatedAt { get; init; }
+    public IReadOnlyList<TaskQualityGateEvidence> QaEvidence { get; init; } = [];
+    public TaskAuthorityDecisionEvidence? HumanQaDisposition { get; init; }
     public string? LeaseOwner { get; init; }
     public string? LeaseId { get; init; }
     public DateTimeOffset? LeaseExpiresAt { get; init; }
     public string? FailureCode { get; init; }
     public string? FailureReason { get; init; }
 
-    public bool HasActiveLease(DateTimeOffset now) =>
-        LeaseId is not null && LeaseExpiresAt is not null && LeaseExpiresAt > now;
+    public bool HasActiveLease(DateTimeOffset now) => LeaseId is not null && LeaseExpiresAt is not null && LeaseExpiresAt > now;
 }
