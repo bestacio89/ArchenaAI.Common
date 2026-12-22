@@ -3,16 +3,16 @@
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
   </PropertyGroup>
   <ItemGroup>
-    <!-- Franz.Common 3.0.2 package baseline -->
-    <PackageVersion Include="Franz.Common" Version="3.0.2" />
-    <PackageVersion Include="Franz.Common.Business" Version="3.0.2" />
-    <PackageVersion Include="Franz.Common.DependencyInjection" Version="3.0.2" />
-    <PackageVersion Include="Franz.Common.Hosting" Version="3.0.2" />
-    <PackageVersion Include="Franz.Common.Logging" Version="3.0.2" />
-    <PackageVersion Include="Franz.Common.Mediator" Version="3.0.2" />
-    <PackageVersion Include="Franz.Common.Mediator.Polly" Version="3.0.2" />
-    <PackageVersion Include="Franz.Common.Messaging" Version="3.0.2" />
-    <PackageVersion Include="Franz.Common.Messaging.Kafka" Version="3.0.2" />
+    <!-- Franz.Common 3.1.0 coordinated package baseline -->
+    <PackageVersion Include="Franz.Common" Version="3.1.0" />
+    <PackageVersion Include="Franz.Common.Business" Version="3.1.0" />
+    <PackageVersion Include="Franz.Common.DependencyInjection" Version="3.1.0" />
+    <PackageVersion Include="Franz.Common.Hosting" Version="3.1.0" />
+    <PackageVersion Include="Franz.Common.Logging" Version="3.1.0" />
+    <PackageVersion Include="Franz.Common.Mediator" Version="3.1.0" />
+    <PackageVersion Include="Franz.Common.Mediator.Polly" Version="3.1.0" />
+    <PackageVersion Include="Franz.Common.Messaging" Version="3.1.0" />
+    <PackageVersion Include="Franz.Common.Messaging.Kafka" Version="3.1.0" />
     <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="10.0.14" />
     <PackageVersion Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.14" />
     <PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.14" />
