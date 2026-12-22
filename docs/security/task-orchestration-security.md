@@ -15,7 +15,7 @@ The Runtime rejects unassigned profiles, missing profiles and role mismatches be
 
 ## Concurrency and replay
 
-Claims and transitions are required to be atomic in the durable store and use expected snapshot versions. Lease identifiers bind subsequent transitions to the claim. A stale version, stale lease or duplicate claim must fail without mutation. QA evidence is append-only per gate; rejected evidence is persisted atomically with `ReworkRequired`. Human disposition is single-use and persisted atomically with the terminal/rework transition.
+Claims and transitions are required to be atomic in the durable store and use expected snapshot versions. Lease identifiers bind subsequent transitions to the claim. A stale version, stale lease or duplicate claim must fail without mutation. QA evidence history is append-only. Active accepted evidence is cleared atomically on rework; rejected evidence is retained separately and persisted atomically with `ReworkRequired`. A later QA cycle must not inherit active signoff from a prior rejected cycle. Human disposition is single-use and persisted atomically with the terminal/rework transition.
 
 Generic store transitions must not advance tasks into `AwaitingAuthority` or `Completed`. Those states require the dedicated QA evidence and human disposition operations. Generic transitions out of `ReconciliationRequired` are forbidden; only an atomic evidence-backed reconciliation operation may resolve that state.
 
