@@ -66,7 +66,7 @@ No in-memory store, permissive executor or default human-authority validator is 
 
 Every task carries all six mandatory QA gates from A3. Each gate requires evidence from a registered QA Lead profile. Once all gates have accepted evidence, the task enters `AwaitingAuthority`. Completion requires a separate, host-validated human QA Authority decision. QA agent output cannot substitute for human disposition, and A2 action approval evidence is not task disposition evidence.
 
-An expired lease before invocation may be released safely. A timeout, process loss or exception after invocation is treated as `OutcomeUnknown`; the Runtime never automatically retries an uncertain side effect. Reconciliation is an explicit operation. See [Deterministic Task Orchestration](../../../docs/architecture/deterministic-task-orchestration.md), [Task Orchestration Security](../../../docs/security/task-orchestration-security.md), and the [architecture diagrams](../../../docs/diagrams/README.md).
+An expired lease before invocation may be released safely. A timeout, process loss or exception after invocation is treated as `OutcomeUnknown`; the Runtime never automatically retries an uncertain side effect. Reconciliation is an explicit operation. See [Deterministic Task Orchestration](../../../docs/architecture/deterministic-task-orchestration.md), [Task Orchestration Security](../../../docs/security/task-orchestration-security.md), and the [architecture diagrams](../../../docs/diagrams/README.md). The [Task Orchestration Test Matrix](../../../docs/testing/task-orchestration-test-matrix.md) distinguishes Runtime unit coverage from the provider-backed conformance tests required of each durable store adapter.
 
 ## Fail-closed defaults
 
