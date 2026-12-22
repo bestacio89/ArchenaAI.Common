@@ -29,11 +29,11 @@ public sealed class HumanApprovalServiceTests
         var evidence = await service.GetEvidenceAsync(pending.RequestId, CancellationToken.None);
         evidence.Should().NotBeNull();
 
-        var first = await service.TryConsumeAsync(request, action, identity, evidence!, CancellationToken.None);
-        var second = await service.TryConsumeAsync(request, action, identity, evidence!, CancellationToken.None);
+        var claims = await Task.WhenAll(
+            service.TryConsumeAsync(request, action, identity, evidence!, CancellationToken.None).AsTask(),
+            service.TryConsumeAsync(request, action, identity, evidence!, CancellationToken.None).AsTask());
 
-        first.Should().BeTrue();
-        second.Should().BeFalse();
+        claims.Count(claimed => claimed).Should().Be(1);
         (await service.GetAsync(pending.RequestId, CancellationToken.None))!.Status
             .Should().Be(ApprovalRequestStatus.Consumed);
     }
@@ -167,7 +167,7 @@ public sealed class HumanApprovalServiceTests
         RuntimeProfile = AnalysisRuntime.Instance
     };
 
-    private sealed class UnsupportedPayload;
+    private sealed class UnsupportedPayload { }
 
     private sealed class TestApprovalAuthorityResolver(ApprovalPrincipal principal) : IApprovalAuthorityResolver
     {
@@ -227,8 +227,6 @@ public sealed class HumanApprovalServiceTests
                     (ApprovalRequestStatus.Pending, ApprovalRequestStatus.Cancelled) => decision is null,
                     (ApprovalRequestStatus.Pending, ApprovalRequestStatus.Expired) => decision is null,
                     (ApprovalRequestStatus.Approved, ApprovalRequestStatus.Consumed) => decision is not null
-                        && current.Decision?.DecisionId == decision.DecisionId,
-                    (ApprovalRequestStatus.Approved, ApprovalRequestStatus.Expired) => decision is not null
                         && current.Decision?.DecisionId == decision.DecisionId,
                     _ => false
                 };
