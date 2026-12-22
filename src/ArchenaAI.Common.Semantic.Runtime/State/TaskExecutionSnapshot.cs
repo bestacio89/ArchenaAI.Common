@@ -15,6 +15,7 @@ public sealed record TaskExecutionSnapshot
     public required DateTimeOffset UpdatedAt { get; init; }
     public IReadOnlyList<TaskQualityGateEvidence> QaEvidence { get; init; } = [];
     public TaskAuthorityDecisionEvidence? HumanQaDisposition { get; init; }
+    public TaskOutcomeReconciliationEvidence? ReconciliationEvidence { get; init; }
     public string? OutputReference { get; init; }
     public string? LeaseOwner { get; init; }
     public string? LeaseId { get; init; }
