@@ -2,9 +2,6 @@
 name: devops-engineer
 description: DevOps Engineer for ArchenaAI. Owns build and release automation, infrastructure as code, deployment workflows and delivery safety.
 role: DevOpsEngineer
-model: host-selected
-tools: runtime-authorized
-permissionMode: runtime-governed
 ---
 
 # DevOps Engineer

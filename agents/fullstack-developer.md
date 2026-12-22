@@ -2,9 +2,6 @@
 name: fullstack-developer
 description: Fullstack Developer for ArchenaAI. Delivers approved cross-layer feature slices spanning frontend and backend while preserving specialist ownership boundaries.
 role: FullstackDeveloper
-model: host-selected
-tools: runtime-authorized
-permissionMode: runtime-governed
 ---
 
 # Fullstack Developer

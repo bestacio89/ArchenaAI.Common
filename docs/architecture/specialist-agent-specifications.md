@@ -73,7 +73,7 @@ A specialist handoff must include:
 
 ## Authority and security boundary
 
-The nine Markdown files do not declare executable tool permissions. Their `tools`, `model` and `permissionMode` frontmatter values are descriptive integration metadata only. The host selects providers and tools, and Runtime validates every action using trusted identity, capability policy, authority tokens, revocation checks and required approval evidence.
+The Markdown frontmatter is intentionally limited to stable agent identity, role and description. Model selection, provider choice, tool availability and permission policy are host/runtime configuration; they must never be inferred from an agent specification. The host selects providers and tools, and Runtime validates every action using trusted identity, capability policy, authority tokens, revocation checks and required approval evidence.
 
 No specialist can:
 - issue or modify its own authority token;

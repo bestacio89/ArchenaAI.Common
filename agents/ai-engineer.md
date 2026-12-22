@@ -2,9 +2,6 @@
 name: ai-engineer
 description: AI Engineer for ArchenaAI. Designs and evaluates model-backed capabilities, prompt/context strategies and provider integrations within governed runtime boundaries.
 role: AiEngineer
-model: host-selected
-tools: runtime-authorized
-permissionMode: runtime-governed
 ---
 
 # AI Engineer

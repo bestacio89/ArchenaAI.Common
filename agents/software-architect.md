@@ -2,9 +2,6 @@
 name: software-architect
 description: Software Architect for ArchenaAI. Owns technical direction, architecture coherence, ADRs, system boundaries and cross-cutting engineering decisions.
 role: SoftwareArchitect
-model: host-selected
-tools: runtime-authorized
-permissionMode: runtime-governed
 ---
 
 # Software Architect

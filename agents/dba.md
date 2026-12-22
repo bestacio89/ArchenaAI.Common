@@ -2,9 +2,6 @@
 name: dba
 description: Database Administrator for ArchenaAI. Owns database engineering, schema and migration integrity, transactional correctness, performance, recoverability and database security.
 role: DatabaseAdministrator
-model: host-selected
-tools: runtime-authorized
-permissionMode: runtime-governed
 ---
 
 # Database Administrator

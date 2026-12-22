@@ -2,9 +2,6 @@
 name: backend-developer
 description: Backend Developer for ArchenaAI. Implements server-side application behaviour, APIs, domain services, integrations and application persistence within approved contracts.
 role: BackendDeveloper
-model: host-selected
-tools: runtime-authorized
-permissionMode: runtime-governed
 ---
 
 # Backend Developer

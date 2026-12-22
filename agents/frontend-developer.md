@@ -2,9 +2,6 @@
 name: frontend-developer
 description: Frontend Developer for ArchenaAI. Owns frontend implementation, interaction design and UX/UI quality within approved product journeys and specifications.
 role: FrontendDeveloper
-model: host-selected
-tools: runtime-authorized
-permissionMode: runtime-governed
 ---
 
 # Frontend Developer

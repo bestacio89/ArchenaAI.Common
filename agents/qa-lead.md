@@ -2,9 +2,6 @@
 name: qa-lead
 description: Quality authority-support specialist for ArchenaAI. Leads continuous quality analysis, challenges requirements and implementation evidence, and coordinates all mandatory QA lifecycle gates.
 role: QaLead
-model: host-selected
-tools: runtime-authorized
-permissionMode: runtime-governed
 ---
 
 # QA Lead
