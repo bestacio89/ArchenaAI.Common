@@ -6,7 +6,7 @@ A3 task contracts and specialist profiles remain immutable, descriptive Kernel d
 
 ## Persistence contract
 
-The host must provide an `ITaskExecutionStore` implementation backed by durable storage. The contract requires atomic task creation, cross-process claims with unique lease identifiers, compare-and-set transitions, immutable QA evidence append, rejected-evidence persistence with its rework transition, human disposition persistence, evidence-backed outcome reconciliation, and bounded stable-ordered scheduling reads. Implementations must reject direct generic transitions to `AwaitingAuthority` and `Completed`, and every generic transition out of `ReconciliationRequired`; only dedicated operations may advance those barriers.
+The host must provide an `ITaskExecutionStore` implementation backed by durable storage. The contract requires atomic task creation, cross-process claims with unique lease identifiers, compare-and-set transitions, append-only accepted and rejected QA evidence histories (kept separate), rejected-evidence persistence with its rework transition, human disposition persistence, evidence-backed outcome reconciliation, and bounded stable-ordered scheduling reads. Implementations must reject direct generic transitions to `AwaitingAuthority` and `Completed`, and every generic transition out of `ReconciliationRequired`; only dedicated operations may advance those barriers.
 
 A process-local semaphore is not a substitute for these guarantees. A production in-memory fallback is intentionally absent.
 
@@ -24,7 +24,7 @@ Execution is bounded by a linked cancellation token and configured timeout. A ti
 
 ## QA and human authority barriers
 
-All six A3 gates are mandatory. Each gate requires accepted evidence from a registered QA Lead profile. Rejected QA evidence is persisted atomically with the transition to `ReworkRequired`; it must never be discarded. Accepted evidence is immutable and duplicate evidence for a gate must be rejected atomically by the store.
+All six A3 gates are mandatory. Each gate requires accepted evidence from a registered QA Lead profile. Rejected QA evidence is appended to the separate `RejectedQaEvidence` history atomically with the transition to `ReworkRequired`; it must never be discarded or counted as accepted gate evidence. Accepted evidence remains in the active `QaEvidence` collection. This separation allows a rejected gate to be re-evaluated after rework without overwriting its rejection history. Reconciliation records are likewise append-only in `ReconciliationHistory`, so a later uncertain retry cannot overwrite earlier reconciliation evidence.
 
 After every mandatory gate has accepted evidence, the task moves to AwaitingAuthority. Final disposition requires an independently authenticated human QA Authority decision validated by a host-supplied `ITaskAuthorityDecisionValidator`. The durable store must atomically persist that decision and move the task to Completed or ReworkRequired. AI output cannot approve its own QA result.
 
