@@ -6,7 +6,7 @@ A3 task contracts and specialist profiles remain immutable, descriptive Kernel d
 
 ## Persistence contract
 
-The host must provide an `ITaskExecutionStore` implementation backed by durable storage. The contract requires atomic task creation, cross-process claims with unique lease identifiers, compare-and-set transitions, immutable QA evidence append, human disposition persistence, and bounded stable-ordered scheduling reads. Implementations must reject direct generic transitions to `AwaitingAuthority` and `Completed`; only the dedicated QA and disposition operations may advance those states.
+The host must provide an `ITaskExecutionStore` implementation backed by durable storage. The contract requires atomic task creation, cross-process claims with unique lease identifiers, compare-and-set transitions, immutable QA evidence append, rejected-evidence persistence with its rework transition, human disposition persistence, evidence-backed outcome reconciliation, and bounded stable-ordered scheduling reads. Implementations must reject direct generic transitions to `AwaitingAuthority` and `Completed`, and every generic transition out of `ReconciliationRequired`; only dedicated operations may advance those barriers.
 
 A process-local semaphore is not a substitute for these guarantees. A production in-memory fallback is intentionally absent.
 
@@ -14,7 +14,7 @@ A process-local semaphore is not a substitute for these guarantees. A production
 
 `TaskExecutionStateMachine` is the canonical transition policy. Terminal states are immutable. The scheduler orders candidates by creation timestamp and task identifier, then asks the durable store to atomically claim each candidate. Concurrent Runtime instances compete through persistence, not local locks.
 
-An expired claim may return to Ready only when execution has not started. An expired Running lease must be reconciled as OutcomeUnknown and must never be automatically retried.
+An expired claim may return to `Ready` only when execution has not started. An expired Running lease must be reconciled as `OutcomeUnknown` and must never be automatically retried. `ReconciliationRequired` has no generic outgoing state-machine edges. The host must register an `ITaskOutcomeReconciliationValidator`; the Runtime validates attributed evidence and calls the dedicated atomic `TryReconcileOutcomeAsync` operation. `SafeToRetry` maps to `Ready`; `ExecutionCompleted` maps to `AwaitingQa` (never directly to `Completed`); `ExecutionFailed` maps to `Failed`. Evidence and state transition must be persisted atomically under the expected version.
 
 ## Specialist execution
 
@@ -24,7 +24,7 @@ Execution is bounded by a linked cancellation token and configured timeout. A ti
 
 ## QA and human authority barriers
 
-All six A3 gates are mandatory. Each gate requires accepted evidence from a registered QA Lead profile. Rejected QA evidence routes the task to ReworkRequired. Evidence is immutable and duplicate evidence for a gate must be rejected atomically by the store.
+All six A3 gates are mandatory. Each gate requires accepted evidence from a registered QA Lead profile. Rejected QA evidence is persisted atomically with the transition to `ReworkRequired`; it must never be discarded. Accepted evidence is immutable and duplicate evidence for a gate must be rejected atomically by the store.
 
 After every mandatory gate has accepted evidence, the task moves to AwaitingAuthority. Final disposition requires an independently authenticated human QA Authority decision validated by a host-supplied `ITaskAuthorityDecisionValidator`. The durable store must atomically persist that decision and move the task to Completed or ReworkRequired. AI output cannot approve its own QA result.
 
@@ -32,7 +32,7 @@ Task-level QA authority evidence is distinct from A2 action approval evidence. A
 
 ## Host composition
 
-The host registers `ITaskExecutionStore`, `ITaskAgentExecutor` and `ITaskAuthorityDecisionValidator`, then calls `AddArchenaTaskOrchestration`. Registration does not supply permissive in-memory adapters.
+The host registers `ITaskExecutionStore`, `ITaskAgentExecutor`, `ITaskAuthorityDecisionValidator` and `ITaskOutcomeReconciliationValidator`, then calls `AddArchenaTaskOrchestration`. Registration does not supply permissive in-memory adapters.
 
 ## Operational requirements
 
