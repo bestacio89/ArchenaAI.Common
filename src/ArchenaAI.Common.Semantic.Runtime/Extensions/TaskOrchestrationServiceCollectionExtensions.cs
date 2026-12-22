@@ -26,6 +26,7 @@ public static class TaskOrchestrationServiceCollectionExtensions
         services.TryAddScoped<RuntimeScheduler>();
         services.TryAddScoped<ExecutionEngine>();
         services.TryAddScoped<TaskQualityGateService>();
+        services.TryAddScoped<TaskOutcomeReconciliationService>();
         return services;
     }
 }
