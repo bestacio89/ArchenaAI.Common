@@ -89,6 +89,46 @@ public sealed class TaskQualityGateServiceTests
     }
 
     [Fact]
+    public async Task RecordEvidenceAsync_ShouldPersistRejectedEvidenceAtomicallyWithReworkTransition()
+    {
+        var contract = TestTaskContract.Create("task-1");
+        var snapshot = Snapshot(contract, TaskExecutionStatus.AwaitingQa, 7);
+        var rejectedEvidence = Evidence("task-1", TaskQualityGate.RiskAssessment) with
+        {
+            Accepted = false,
+            ArtifactReference = "artifact://qa/risk-assessment/rejected"
+        };
+        var rework = snapshot with
+        {
+            Version = 8,
+            Status = TaskExecutionStatus.ReworkRequired,
+            QaEvidence = [rejectedEvidence],
+            FailureCode = "QA_REWORK_REQUIRED",
+            FailureReason = "QA Lead rejected gate RiskAssessment."
+        };
+        var store = new Mock<ITaskExecutionStore>(MockBehavior.Strict);
+        store.Setup(x => x.GetAsync("task-1", It.IsAny<CancellationToken>())).ReturnsAsync(snapshot);
+        store.Setup(x => x.TryRecordRejectedQaEvidenceAsync(
+                "task-1", 7, rejectedEvidence, It.IsAny<DateTimeOffset>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(rework);
+        var profiles = new AgentProfileRegistry();
+        profiles.Register(TestAgentProfile.Create("qa-lead", AgentRole.QaLead));
+        var validator = new Mock<ITaskAuthorityDecisionValidator>(MockBehavior.Strict);
+        var service = new TaskQualityGateService(store.Object, profiles, validator.Object, TimeProvider.System);
+
+        var result = await service.RecordEvidenceAsync("task-1", 7, rejectedEvidence, CancellationToken.None);
+
+        result.Should().Be(rework);
+        result!.Status.Should().Be(TaskExecutionStatus.ReworkRequired);
+        result.QaEvidence.Should().ContainSingle().Which.Should().Be(rejectedEvidence);
+        store.Verify(x => x.TryTransitionAsync(It.IsAny<TaskExecutionTransition>(), It.IsAny<CancellationToken>()), Times.Never);
+        store.Verify(x => x.TryRecordQaEvidenceAsync(It.IsAny<string>(), It.IsAny<long>(),
+            It.IsAny<TaskQualityGateEvidence>(), It.IsAny<CancellationToken>()), Times.Never);
+        store.VerifyAll();
+        validator.VerifyNoOtherCalls();
+    }
+
+    [Fact]
     public async Task ApplyHumanDispositionAsync_ShouldRequireTrustedQaAuthorityValidationBeforePersistence()
     {
         var contract = TestTaskContract.Create("task-1");
