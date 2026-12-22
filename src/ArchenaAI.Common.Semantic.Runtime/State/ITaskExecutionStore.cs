@@ -23,7 +23,10 @@ public interface ITaskExecutionStore
     /// </summary>
     ValueTask<TaskExecutionSnapshot?> TryTransitionAsync(TaskExecutionTransition transition, CancellationToken cancellationToken);
 
-    /// <summary>Atomically appends rejected QA evidence to RejectedQaEvidence and transitions the task to ReworkRequired.</summary>
+    /// <summary>
+    /// Atomically appends rejected evidence to RejectedQaEvidence, clears active QaEvidence for the
+    /// next QA cycle, and transitions the task to ReworkRequired. Historical evidence is retained.
+    /// </summary>
     ValueTask<TaskExecutionSnapshot?> TryRecordRejectedQaEvidenceAsync(
         string taskId,
         long expectedVersion,
@@ -31,9 +34,13 @@ public interface ITaskExecutionStore
         DateTimeOffset occurredAt,
         CancellationToken cancellationToken);
 
-    /// <summary>Atomically appends accepted evidence to the active QA evidence collection for its mandatory gate.</summary>
+    /// <summary>Atomically appends accepted evidence to both active QaEvidence and append-only QaEvidenceHistory.</summary>
     ValueTask<TaskExecutionSnapshot?> TryRecordQaEvidenceAsync(string taskId, long expectedVersion, TaskQualityGateEvidence evidence, CancellationToken cancellationToken);
     ValueTask<TaskExecutionSnapshot?> TryCompleteQaAsync(string taskId, long expectedVersion, DateTimeOffset occurredAt, CancellationToken cancellationToken);
+    /// <summary>
+    /// Atomically persists the human disposition. A rejection transitions to ReworkRequired and
+    /// clears active QaEvidence for a fresh QA cycle while retaining QaEvidenceHistory.
+    /// </summary>
     ValueTask<TaskExecutionSnapshot?> TryApplyHumanDispositionAsync(string taskId, long expectedVersion, TaskAuthorityDecisionEvidence decision, CancellationToken cancellationToken);
     /// <summary>
     /// Atomically persists trusted reconciliation evidence on the task snapshot and resolves
