@@ -17,11 +17,11 @@ public sealed class LLMActionPlanner
         _executionGateway = executionGateway ?? throw new ArgumentNullException(nameof(executionGateway));
     }
 
-    public async Task<string> ProcessAsync(string llmResponse, string correlationId, CancellationToken cancellationToken)
+    public async Task<string> ProcessAsync(string llmResponse, string correlationId, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(llmResponse);
         ArgumentException.ThrowIfNullOrWhiteSpace(correlationId);
-        cancellationToken.ThrowIfCancellationRequested();
+        ct.ThrowIfCancellationRequested();
 
         var match = ActionRegex.Match(llmResponse);
         if (!match.Success)
@@ -46,7 +46,7 @@ public sealed class LLMActionPlanner
                 Arguments = arguments,
                 CorrelationId = correlationId
             },
-            cancellationToken).ConfigureAwait(false);
+            ct).ConfigureAwait(false);
 
         return result.Succeeded
             ? result.Output?.ToString() ?? string.Empty
