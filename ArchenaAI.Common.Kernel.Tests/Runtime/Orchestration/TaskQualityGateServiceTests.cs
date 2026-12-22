@@ -14,7 +14,7 @@ public sealed class TaskQualityGateServiceTests
         var contract = TestTaskContract.Create("task-1");
         var snapshot = Snapshot(contract, TaskExecutionStatus.AwaitingQa, 7);
         var evidence = Evidence("task-1", TaskQualityGate.RequirementsAnalysis);
-        var updated = snapshot with { Version = 8, QaEvidence = [evidence] };
+        var updated = snapshot with { Version = 8, QaEvidence = [evidence], QaEvidenceHistory = [evidence] };
         var store = new Mock<ITaskExecutionStore>(MockBehavior.Strict);
         store.Setup(x => x.GetAsync("task-1", It.IsAny<CancellationToken>())).ReturnsAsync(snapshot);
         store.Setup(x => x.TryRecordQaEvidenceAsync("task-1", 7, evidence, It.IsAny<CancellationToken>()))
@@ -43,9 +43,18 @@ public sealed class TaskQualityGateServiceTests
             .Where(gate => gate != TaskQualityGate.FinalDisposition)
             .Select(gate => Evidence("task-1", gate))
             .ToArray();
-        var snapshot = Snapshot(contract, TaskExecutionStatus.AwaitingQa, 20) with { QaEvidence = priorEvidence };
+        var snapshot = Snapshot(contract, TaskExecutionStatus.AwaitingQa, 20) with
+        {
+            QaEvidence = priorEvidence,
+            QaEvidenceHistory = priorEvidence
+        };
         var finalEvidence = Evidence("task-1", TaskQualityGate.FinalDisposition);
-        var evidenceRecorded = snapshot with { Version = 21, QaEvidence = [.. priorEvidence, finalEvidence] };
+        var evidenceRecorded = snapshot with
+        {
+            Version = 21,
+            QaEvidence = [.. priorEvidence, finalEvidence],
+            QaEvidenceHistory = [.. priorEvidence, finalEvidence]
+        };
         var awaitingAuthority = evidenceRecorded with { Version = 22, Status = TaskExecutionStatus.AwaitingAuthority };
         var store = new Mock<ITaskExecutionStore>(MockBehavior.Strict);
         store.Setup(x => x.GetAsync("task-1", It.IsAny<CancellationToken>())).ReturnsAsync(snapshot);
@@ -138,13 +147,52 @@ public sealed class TaskQualityGateServiceTests
     }
 
     [Fact]
+    public async Task RecordEvidenceAsync_ShouldAllowAcceptedEvidenceAfterPriorRejectedGateWasReworked()
+    {
+        var contract = TestTaskContract.Create("task-1");
+        var rejectedEvidence = Evidence("task-1", TaskQualityGate.RiskAssessment) with { Accepted = false };
+        var snapshot = Snapshot(contract, TaskExecutionStatus.AwaitingQa, 12) with
+        {
+            QaEvidence = [],
+            RejectedQaEvidence = [rejectedEvidence]
+        };
+        var acceptedEvidence = Evidence("task-1", TaskQualityGate.RiskAssessment);
+        var updated = snapshot with
+        {
+            Version = 13,
+            QaEvidence = [acceptedEvidence],
+            QaEvidenceHistory = [acceptedEvidence]
+        };
+        var store = new Mock<ITaskExecutionStore>(MockBehavior.Strict);
+        store.Setup(x => x.GetAsync("task-1", It.IsAny<CancellationToken>())).ReturnsAsync(snapshot);
+        store.Setup(x => x.TryRecordQaEvidenceAsync("task-1", 12, acceptedEvidence, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(updated);
+        var profiles = new AgentProfileRegistry();
+        profiles.Register(TestAgentProfile.Create("qa-lead", AgentRole.QaLead));
+        var validator = new Mock<ITaskAuthorityDecisionValidator>(MockBehavior.Strict);
+        var service = new TaskQualityGateService(store.Object, profiles, validator.Object, TimeProvider.System);
+
+        var result = await service.RecordEvidenceAsync("task-1", 12, acceptedEvidence, CancellationToken.None);
+
+        result.Should().Be(updated);
+        result!.QaEvidence.Should().ContainSingle().Which.Should().Be(acceptedEvidence);
+        result.RejectedQaEvidence.Should().ContainSingle().Which.Should().Be(rejectedEvidence);
+        store.VerifyAll();
+        validator.VerifyNoOtherCalls();
+    }
+
+    [Fact]
     public async Task ApplyHumanDispositionAsync_ShouldRequireTrustedQaAuthorityValidationBeforePersistence()
     {
         var contract = TestTaskContract.Create("task-1");
         var evidence = Enum.GetValues<TaskQualityGate>()
             .Select(gate => Evidence("task-1", gate))
             .ToArray();
-        var snapshot = Snapshot(contract, TaskExecutionStatus.AwaitingAuthority, 30) with { QaEvidence = evidence };
+        var snapshot = Snapshot(contract, TaskExecutionStatus.AwaitingAuthority, 30) with
+        {
+            QaEvidence = evidence,
+            QaEvidenceHistory = evidence
+        };
         var decision = new TaskAuthorityDecisionEvidence
         {
             DecisionId = "decision-1",
