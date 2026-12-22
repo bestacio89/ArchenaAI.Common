@@ -5,6 +5,7 @@ Mermaid source diagrams are maintained with the architecture and security docume
 ## Agent and task contracts
 - [Agent profiles and structured task contracts](agent-profile-and-task-contracts.mmd): separates Kernel descriptive contracts from Runtime enforcement.
 - [Human authority and agent responsibility](human-authority-and-agent-responsibility.mmd): distinguishes human decision ownership from AI specialist responsibilities.
+- [Specialist agent collaboration](specialist-agent-collaboration.mmd): shows the nine initial specialist profiles, DBA/Backend boundary, QA participation and human authority boundary.
 
 ## Human approval and governed actions
 - [Human approval lifecycle](human-approval-lifecycle.mmd): request state machine and terminal transitions.

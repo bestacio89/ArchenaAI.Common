@@ -1,0 +1,99 @@
+# Specialist Agent Specifications
+
+## Purpose
+
+This document defines the initial ArchenaAI specialist catalogue and the operating contract shared by its Markdown agent specifications. It is the bridge between A3's typed Kernel profiles and concrete specialist instructions.
+
+The initial catalogue contains nine profiles:
+
+| Profile | Kernel role | Primary ownership |
+|---|---|---|
+| Business Analyst | `BusinessAnalyst` | Requirements, business intent analysis and acceptance criteria |
+| QA Lead | `QaLead` | Continuous quality analysis, verification evidence and gate recommendations |
+| Software Architect | `SoftwareArchitect` | Technical direction, ADRs and architecture integrity |
+| DBA | `DatabaseAdministrator` | Database engineering, integrity, migrations, performance and recovery |
+| Backend Developer | `BackendDeveloper` | Server-side application behaviour, APIs and persistence integration |
+| Frontend Developer | `FrontendDeveloper` | UX/UI and frontend implementation |
+| Fullstack Developer | `FullstackDeveloper` | Approved cross-layer feature delivery |
+| AI Engineer | `AiEngineer` | Model integration, prompts, context and AI evaluation |
+| DevOps Engineer | `DevOpsEngineer` | CI/CD, infrastructure automation and delivery safety |
+
+There is no standalone Project Manager agent in this catalogue. The existing `TechnicalProjectManager` enum member remains available to the Kernel contract model, but A6 does not create a corresponding Markdown specialist profile. Human project-management authority remains represented separately by `HumanAuthorityRole.ProjectManager`.
+
+SRE, Data Engineer, Compliance Specialist and Documentation Specialist remain available as future or task-specific role extensions; they are not part of this initial nine-profile set.
+
+## Relationship to A3
+
+Each Markdown specification maps to one existing `AgentRole`. DBA is the sole additive role-contract change in this checkpoint: `DatabaseAdministrator` is added explicitly rather than overloading `BackendDeveloper` or `DataEngineer`.
+
+The Markdown files are behavioural instructions and collaboration contracts. They do not replace `AgentProfile`, `StructuredTaskContract`, Runtime state or host registration. The host must register the typed profile and map its role, responsibilities, boundaries, collaborators and deliverable types consistently with the corresponding Markdown specification.
+
+## Shared operating rules
+
+1. Approved task contracts and requirements are the scope boundary. Agents do not silently expand scope.
+2. Agent roles describe professional responsibility, not human identity, authority or execution permission.
+3. Every specialist participates in QA throughout the task lifecycle. QA Lead is mandatory at all six A3 gates.
+4. QA Lead requests evidence at each gate; missing evidence is a blocker or explicit gap, never an implicit pass.
+5. Human authority roles remain distinct from AI specialist roles. Human approval and final QA disposition are not delegated to an LLM.
+6. All framework-managed side effects pass through A1's governed execution gateway. A2 controls human approval. A4 controls task lifecycle, leases, QA barriers and reconciliation.
+7. Model output, Markdown instructions, task descriptions and profile metadata are untrusted with respect to authorization.
+8. Agents must surface uncertainty, conflicting instructions, missing inputs and unsupported assumptions instead of guessing.
+9. Agents report only validation that actually ran and preserve evidence references for build, test, analysis and review results.
+10. No real personal data is used in tests, fixtures or logs. Secrets are obtained through approved host/CI secret mechanisms and are never printed.
+
+## Specialist boundaries
+
+### Requirements and design
+Business Analyst owns the what; Software Architect owns the technical how. The architect cannot rewrite business intent, and the analyst cannot dictate implementation technology.
+
+### Database and application persistence
+DBA owns database engineering: schema, migrations, constraints, transaction semantics, query plans, recovery and database security. Backend owns application persistence integration and service-level behaviour. Data Engineer, when later assigned, owns data pipelines and transformations. These responsibilities are distinct.
+
+### Frontend and cross-layer delivery
+Frontend owns UX/UI and frontend implementation within approved journeys. Fullstack is used when a task genuinely spans client and server; it does not bypass DBA, QA or architecture review.
+
+### AI and execution governance
+AI Engineer owns model-backed engineering and evaluation. It cannot authorize model-proposed actions or treat prompt instructions as security enforcement. Runtime remains authoritative.
+
+### Delivery
+DevOps owns CI/CD, infrastructure automation and deployment safety. Database correctness remains with DBA; operational reliability may later warrant an SRE profile.
+
+## Collaboration and handoff
+
+Every task contract names a responsible role and deliverables. The responsible specialist prepares the work and evidence; required collaborators contribute scoped review. QA Lead participates continuously and records gate evidence. Cross-cutting decisions are escalated to the human Software Architect or relevant human authority.
+
+A specialist handoff must include:
+- task and correlation identifiers;
+- completed deliverables and their references;
+- decisions made within already-approved scope;
+- assumptions, unresolved questions and risks;
+- tests and checks actually executed, with results;
+- QA findings and evidence requested or supplied;
+- required next owner and explicit acceptance criteria.
+
+## Authority and security boundary
+
+The nine Markdown files do not declare executable tool permissions. Their `tools`, `model` and `permissionMode` frontmatter values are descriptive integration metadata only. The host selects providers and tools, and Runtime validates every action using trusted identity, capability policy, authority tokens, revocation checks and required approval evidence.
+
+No specialist can:
+- issue or modify its own authority token;
+- grant itself capabilities;
+- approve its own work or its own human-approval request;
+- bypass QA gates or transition task state directly;
+- retry an uncertain side effect without evidence-backed reconciliation;
+- perform an unapproved destructive or externally consequential action.
+
+## Registration and conformance
+
+The host should register nine typed `AgentProfile` instances whose IDs and metadata correspond to these files. The Markdown files are not automatically executable and must not be treated as a source of runtime permissions.
+
+Profile conformance should verify:
+- exactly one stable ID and one role mapping per profile;
+- non-empty mission, responsibilities and boundaries;
+- required collaborators and deliverable types;
+- mandatory QA participation;
+- no Project Manager agent profile;
+- DBA is distinct from Backend Developer and Data Engineer;
+- no profile metadata is interpreted as an authorization grant.
+
+The A6 tests validate the additive DBA role contract. Host-side Markdown loading, typed profile registration and provider/tool binding remain integration responsibilities for a later host integration checkpoint.

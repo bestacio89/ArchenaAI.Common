@@ -1,0 +1,46 @@
+flowchart TB
+    BA["Business Analyst<br/>Requirements and acceptance"]
+    ARCH["Software Architect<br/>Technical direction and ADRs"]
+    DBA["DBA<br/>Schema, integrity, migrations, recovery"]
+    BE["Backend Developer<br/>APIs and application persistence"]
+    FE["Frontend Developer<br/>UX/UI and client implementation"]
+    FS["Fullstack Developer<br/>Approved cross-layer delivery"]
+    AI["AI Engineer<br/>Models, prompts and evaluation"]
+    DEVOPS["DevOps Engineer<br/>CI/CD and infrastructure"]
+    QA["QA Lead<br/>Continuous quality and evidence"]
+
+    BA --> ARCH
+    ARCH --> DBA
+    ARCH --> BE
+    ARCH --> FE
+    ARCH --> FS
+    ARCH --> AI
+    ARCH --> DEVOPS
+    DBA <--> BE
+    FE <--> BE
+    FS -. "when cross-layer scope is assigned" .-> FE
+    FS -. "when cross-layer scope is assigned" .-> BE
+
+    QA -. "mandatory at every lifecycle gate" .-> BA
+    QA -. "mandatory at every lifecycle gate" .-> ARCH
+    QA -. "mandatory at every lifecycle gate" .-> DBA
+    QA -. "mandatory at every lifecycle gate" .-> BE
+    QA -. "mandatory at every lifecycle gate" .-> FE
+    QA -. "mandatory at every lifecycle gate" .-> FS
+    QA -. "mandatory at every lifecycle gate" .-> AI
+    QA -. "mandatory at every lifecycle gate" .-> DEVOPS
+
+    HUMAN["Human authorities<br/>Business/Product Owner · Software Architect · QA Authority · Project Manager"]
+    HUMAN -. "binding decisions; Runtime validated" .-> ARCH
+    HUMAN -. "binding QA disposition" .-> QA
+    RUNTIME["A1 governed execution · A2 human approval · A4 task lifecycle"]
+    HUMAN --> RUNTIME
+    RUNTIME --> BA
+    RUNTIME --> ARCH
+    RUNTIME --> DBA
+    RUNTIME --> BE
+    RUNTIME --> FE
+    RUNTIME --> FS
+    RUNTIME --> AI
+    RUNTIME --> DEVOPS
+    RUNTIME --> QA

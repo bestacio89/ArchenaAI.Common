@@ -20,6 +20,10 @@ StructuredTaskContract captures task intent, ownership, input references, delive
 
 These contracts are descriptive and immutable. They do not grant capabilities, issue authority tokens, represent human approval, or invoke actions. Every task must include all mandatory QA gates, assigned to the QA Lead role. Human authority roles remain distinct from AI specialist roles.
 
+The initial nine specialist Markdown specifications are maintained in [agents/](../../../agents/) and documented in [Specialist Agent Specifications](../../../docs/architecture/specialist-agent-specifications.md). The catalogue includes an explicit `DatabaseAdministrator` role. It is distinct from `BackendDeveloper` and `DataEngineer`. No standalone Project Manager agent profile is defined.
+
+The Markdown files describe specialist behaviour and collaboration; they do not grant capabilities, authority, approval or tool permissions. The host remains responsible for typed profile registration and runtime provider/tool binding.
+
 See [Agent Profile Model](../../../docs/architecture/agent-profile-model.md), [Structured Task Contracts](../../../docs/architecture/structured-task-contracts.md) and [Agent Authority Boundaries](../../../docs/security/agent-authority-boundaries.md).
 
 ## Action execution boundary
