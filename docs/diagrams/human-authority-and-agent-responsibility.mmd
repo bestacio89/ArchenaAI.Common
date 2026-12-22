@@ -1,0 +1,21 @@
+flowchart LR
+    subgraph Human["Human decision authority"]
+        Business["Business / Product Owner"]
+        QAAuth["QA Authority"]
+        Architect["Software Architect"]
+        PM["Project Manager / TPM"]
+    end
+    subgraph Agents["AI specialist responsibilities"]
+        BA["Business Analyst"]
+        QALead["QA Lead Agent"]
+        ArchAgent["Software Architect Agent"]
+        Engineers["Engineering Agents"]
+    end
+    Business -->|"owns business intent"| BA
+    QAAuth -->|"owns official QA disposition"| QALead
+    Architect -->|"owns binding architecture direction"| ArchAgent
+    PM -->|"owns prioritization and coordination"| Engineers
+    BA -. "analysis and recommendations" .-> Business
+    QALead -. "evidence and QA recommendation" .-> QAAuth
+    ArchAgent -. "design proposal" .-> Architect
+    Engineers -. "implementation evidence" .-> PM

@@ -8,14 +8,23 @@ ArchenaAI is designed around deterministic execution boundaries: language models
 
 | Project | Responsibility |
 |---|---|
-| ArchenaAI.Common.Semantic.Kernel | Skills, pipelines, action contracts, action metadata, memory integration and LLM connectors |
+| ArchenaAI.Common.Semantic.Kernel | Skills, pipelines, action contracts, immutable agent profiles, structured task contracts, memory integration and LLM connectors |
 | ArchenaAI.Common.Semantic.Runtime | Trusted execution identity, governed action gateway, human approval lifecycle, audit integration and runtime coordination |
 | ArchenaAI.Common.MCP | Runtime profiles, capabilities, authority contracts, policy evaluators and tribunal |
 
 The Runtime project integrates Kernel and MCP. Kernel does not reference MCP, keeping semantic contracts independent from the governance implementation. Kernel-only composition registers a deny-only action gateway; actions remain disabled until AddArchenaSemanticRuntime replaces that fallback with the governed gateway.
 
-## Governed action execution
+## Agent and task contracts
+A3 introduces immutable specialist agent profiles and structured task contracts:
+- Agent profiles define missions, responsibilities, boundaries, expected deliverables and collaboration requirements.
+- Task contracts define intent, inputs, outputs, dependencies, constraints, risks, acceptance criteria and human decision requirements.
+- Every task must include all six mandatory QA lifecycle gates, assigned to the QA Lead role.
+- Human authority roles are distinct from AI specialist roles.
+- Profiles and task contracts are descriptive only; they cannot grant execution permissions or approval evidence.
 
+Actual specialist Markdown specifications and deterministic multi-agent execution remain subsequent checkpoints. See [agent profile model](docs/architecture/agent-profile-model.md), [structured task contracts](docs/architecture/structured-task-contracts.md) and [agent authority boundaries](docs/security/agent-authority-boundaries.md).
+
+## Governed action execution
 Every ArchenaAI-managed action invocation must pass through IActionExecutionGateway. The LLM planner only parses a proposal; it does not resolve or invoke an action directly.
 
 The gateway requires:
@@ -33,7 +42,6 @@ Unconfigured or unresolved security dependencies fail closed. The default revoca
 The default logging audit sink is operational telemetry, not an immutable or regulated audit store. The approval ledger is separate and authoritative for human decisions.
 
 ## Human approval
-
 A2 adds a Runtime-owned human approval lifecycle:
 - Human principals and approver authority are resolved by the host.
 - Self-approval and self-rejection are prohibited.
@@ -46,7 +54,6 @@ A2 adds a Runtime-owned human approval lifecycle:
 See [Human approval lifecycle](docs/architecture/human-approval-lifecycle.md), [approval security model](docs/security/human-approval-lifecycle.md), and the [versioned diagrams](docs/diagrams/).
 
 ## Composition
-
 ```csharp
 services.AddArchenaKernel(configuration);
 services.AddArchenaSemanticRuntime();
@@ -62,18 +69,20 @@ services.AddScoped<IActionExecutionIdentityResolver, HostActionExecutionIdentity
 The identity resolver is a host responsibility. It must use authenticated request or agent execution state and must never trust actor identifiers, authority tokens, runtime profiles or approval decisions supplied by LLM output.
 
 ## Documentation
-
 - [Governed action execution architecture](docs/architecture/governed-action-execution.md)
 - [Human approval lifecycle](docs/architecture/human-approval-lifecycle.md)
+- [Agent profile model](docs/architecture/agent-profile-model.md)
+- [Structured task contracts](docs/architecture/structured-task-contracts.md)
+- [Agent authority boundaries](docs/security/agent-authority-boundaries.md)
 - [Action execution security model](docs/security/action-execution-governance.md)
 - [Human approval security model](docs/security/human-approval-lifecycle.md)
 - [Governed action authoring](docs/development/action-authoring.md)
+- [Architecture diagrams](docs/diagrams/README.md)
 - [Semantic Kernel documentation](src/ArchenaAI.Common.Semantic.Kernel/README.md)
 - [Semantic Runtime documentation](src/ArchenaAI.Common.Semantic.Runtime/README.md)
 - [MCP governance documentation](src/ArchenaAI.Common.MCP/README.md)
 
 ## Engineering standards
-
 - .NET 10 and C# 14.
 - Nullable reference types and deterministic builds.
 - Central Package Management.
@@ -82,9 +91,7 @@ The identity resolver is a host responsibility. It must use authenticated reques
 - One invocation per authorized execution request; no implicit retry after an ambiguous side effect.
 
 ## Status
-
-The repository contains active Kernel, Runtime and MCP projects. Runtime orchestration is being implemented incrementally; a project existing in the solution does not imply that every planned runtime capability is complete.
+A1 governed action execution and A2 human approval lifecycle are implemented. A3 establishes immutable agent profiles and structured task contracts. Deterministic multi-agent orchestration, specialist Markdown definitions and end-to-end traceability remain separate checkpoints.
 
 ## License
-
 MIT.

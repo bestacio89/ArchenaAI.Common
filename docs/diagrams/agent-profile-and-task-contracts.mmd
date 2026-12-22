@@ -1,0 +1,21 @@
+flowchart TB
+    subgraph Kernel["Semantic Kernel — descriptive contracts"]
+        Profile["AgentProfile<br/>Mission · Responsibilities · Boundaries"]
+        Role["AgentRole<br/>Specialist responsibility"]
+        Task["StructuredTaskContract<br/>Intent · Inputs · Outputs · Acceptance"]
+        QA["Mandatory QA gates<br/>Requirements · Risk · Criteria · Strategy · Verification · Disposition"]
+        Profile --> Role
+        Task --> Role
+        Task --> QA
+    end
+    subgraph Runtime["Semantic Runtime / MCP — enforcement"]
+        Identity["Trusted host identity"]
+        Authority["MCP authority + runtime profile"]
+        Approval["A2 human approval evidence"]
+        Gateway["Governed execution gateway"]
+        Identity --> Gateway
+        Authority --> Gateway
+        Approval --> Gateway
+    end
+    Profile -. "descriptive only" .-> Task
+    Task -. "does not grant permission" .-> Gateway
