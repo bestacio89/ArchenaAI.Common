@@ -31,9 +31,12 @@ public sealed class TaskQualityGateService(
             throw new InvalidOperationException("A mandatory QA gate already has recorded evidence.");
         if (!evidence.Accepted)
         {
-            return await store.TryTransitionAsync(new TaskExecutionTransition(taskId, expectedVersion,
-                TaskExecutionStatus.ReworkRequired, timeProvider.GetUtcNow(), FailureCode: "QA_REWORK_REQUIRED",
-                FailureReason: $"QA Lead rejected gate {evidence.Gate}."), cancellationToken).ConfigureAwait(false);
+            return await store.TryRecordRejectedQaEvidenceAsync(
+                taskId,
+                expectedVersion,
+                evidence,
+                timeProvider.GetUtcNow(),
+                cancellationToken).ConfigureAwait(false);
         }
         var updated = await store.TryRecordQaEvidenceAsync(taskId, expectedVersion, evidence, cancellationToken).ConfigureAwait(false);
         if (updated is null) return null;
