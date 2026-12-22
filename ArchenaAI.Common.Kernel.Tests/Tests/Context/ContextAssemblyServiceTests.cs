@@ -57,7 +57,7 @@ public sealed class ContextAssemblyServiceTests
         var budget = new ContextBudget(20, 7, 8, 5);
         var service = new ContextAssemblyService([new Source("source-a",
             Item("mandatory", "123456789012345", mandatory: true),
-            Item("optional", "123456789012345"))], new ConservativeContextTokenEstimator());
+            Item("optional", "abcdefghijklmno"))], new ConservativeContextTokenEstimator());
 
         var package = await service.AssembleAsync(Request(budget), CancellationToken.None);
 
