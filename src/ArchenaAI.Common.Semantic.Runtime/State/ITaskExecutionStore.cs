@@ -18,8 +18,8 @@ public interface ITaskExecutionStore
 
     /// <summary>
     /// Applies an expected-version internal lifecycle transition. Implementations MUST reject direct
-    /// transitions to AwaitingAuthority and Completed; those states are reachable only through the
-    /// dedicated QA completion and human disposition operations below.
+    /// transitions to AwaitingAuthority and Completed, and MUST reject every generic transition out
+    /// of ReconciliationRequired. Dedicated evidence-bearing operations below own those transitions.
     /// </summary>
     ValueTask<TaskExecutionSnapshot?> TryTransitionAsync(TaskExecutionTransition transition, CancellationToken cancellationToken);
 
