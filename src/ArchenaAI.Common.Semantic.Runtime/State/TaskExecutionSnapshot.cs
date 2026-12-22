@@ -13,9 +13,13 @@ public sealed record TaskExecutionSnapshot
     public required long Version { get; init; }
     public required DateTimeOffset CreatedAt { get; init; }
     public required DateTimeOffset UpdatedAt { get; init; }
+    /// <summary>Accepted evidence currently satisfying mandatory QA gates.</summary>
     public IReadOnlyList<TaskQualityGateEvidence> QaEvidence { get; init; } = [];
+    /// <summary>Append-only rejected QA evidence retained independently from accepted gate evidence.</summary>
+    public IReadOnlyList<TaskQualityGateEvidence> RejectedQaEvidence { get; init; } = [];
     public TaskAuthorityDecisionEvidence? HumanQaDisposition { get; init; }
-    public TaskOutcomeReconciliationEvidence? ReconciliationEvidence { get; init; }
+    /// <summary>Append-only evidence for every explicit reconciliation attempt.</summary>
+    public IReadOnlyList<TaskOutcomeReconciliationEvidence> ReconciliationHistory { get; init; } = [];
     public string? OutputReference { get; init; }
     public string? LeaseOwner { get; init; }
     public string? LeaseId { get; init; }
