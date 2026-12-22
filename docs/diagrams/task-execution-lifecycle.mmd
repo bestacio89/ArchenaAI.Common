@@ -1,0 +1,27 @@
+stateDiagram-v2
+    [*] --> Submitted
+    Submitted --> Blocked
+    Submitted --> Ready
+    Blocked --> Ready
+    Ready --> Claimed
+    Claimed --> Running
+    Claimed --> Ready: lease expires before invocation
+    Claimed --> Cancelled
+    Running --> AwaitingInput
+    Running --> AwaitingQa
+    Running --> Failed
+    Running --> OutcomeUnknown: timeout / uncertain side effect
+    Running --> CancelRequested
+    AwaitingInput --> Ready
+    AwaitingQa --> ReworkRequired: QA Lead rejects
+    AwaitingQa --> AwaitingAuthority: QA Lead evidence accepted
+    ReworkRequired --> Ready
+    AwaitingAuthority --> Completed: human QA Authority approves
+    AwaitingAuthority --> ReworkRequired: human QA Authority rejects
+    AwaitingAuthority --> Failed: human QA Authority terminates
+    CancelRequested --> Cancelled: executor acknowledges cancellation
+    CancelRequested --> OutcomeUnknown: outcome cannot be established
+    OutcomeUnknown --> ReconciliationRequired
+    ReconciliationRequired --> Ready: validated evidence proves safe to retry
+    ReconciliationRequired --> AwaitingQa: validated evidence proves execution completed
+    ReconciliationRequired --> Failed: validated evidence proves execution failed

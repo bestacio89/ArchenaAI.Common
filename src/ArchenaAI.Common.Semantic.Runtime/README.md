@@ -12,6 +12,7 @@ The Semantic Runtime is the integration and execution boundary between the Kerne
 - Issue the internal execution permit required by the Kernel action registry.
 - Emit structured authorization and execution audit events.
 - Coordinate approval requests, human decisions, typed evidence and atomic single-use consumption.
+- Coordinate durable task lifecycle, deterministic scheduling, specialist execution and mandatory QA barriers.
 
 ## Dependency direction
 
@@ -21,9 +22,9 @@ Semantic Kernel  ─────┐
 MCP Governance  ─────┘
 ```
 
-Kernel remains independent of MCP. Runtime references both projects and implements IActionExecutionGateway.
+Kernel remains independent of MCP. Runtime references both projects and implements `IActionExecutionGateway`.
 
-## Registration
+## Governed action registration
 
 ```csharp
 services.AddArchenaKernel(configuration);
@@ -31,9 +32,11 @@ services.AddArchenaSemanticRuntime();
 services.AddScoped<IActionExecutionIdentityResolver, HostActionExecutionIdentityResolver>();
 ```
 
-The host must register IActionExecutionIdentityResolver. No default identity resolver is provided, so an incomplete composition cannot execute actions. Kernel-only registration uses a deny-only fallback; AddArchenaSemanticRuntime replaces it with the governed gateway.
+The host must register `IActionExecutionIdentityResolver`. No default identity resolver is provided, so an incomplete composition cannot execute actions. Kernel-only registration uses a deny-only fallback; `AddArchenaSemanticRuntime` replaces it with the governed gateway.
 
-To enable human approval, the host must also register durable and trusted adapters:
+## Human approval
+
+The host must register durable and trusted adapters before enabling action approval:
 
 ```csharp
 services.AddScoped<IApprovalRequestStore, DurableApprovalRequestStore>();
@@ -41,43 +44,35 @@ services.AddScoped<IApprovalAuthorityResolver, HostApprovalAuthorityResolver>();
 services.AddArchenaHumanApproval();
 ```
 
-AddArchenaHumanApproval replaces the deny-only approval validator. Resolving the approval service without a durable store or trusted authority resolver fails; no in-memory production fallback exists.
+The store must implement atomic create-or-get and compare-and-set transitions, preserve decision records, and survive process restart. No in-memory production fallback exists. See [Human Approval Lifecycle](../../../docs/architecture/human-approval-lifecycle.md) and [Human Approval Security Model](../../../docs/security/human-approval-lifecycle.md).
+
+## Deterministic task orchestration
+
+The host supplies a durable `ITaskExecutionStore`, a specialist `ITaskAgentExecutor`, and an `ITaskAuthorityDecisionValidator` backed by trusted identity and authority policy:
+
+```csharp
+services.AddScoped<ITaskExecutionStore, DurableTaskExecutionStore>();
+services.AddScoped<ITaskAgentExecutor, SpecialistTaskAgentExecutor>();
+services.AddScoped<ITaskAuthorityDecisionValidator, HostTaskAuthorityDecisionValidator>();
+services.AddScoped<ITaskOutcomeReconciliationValidator, HostTaskOutcomeReconciliationValidator>();
+services.AddArchenaTaskOrchestration(options =>
+{
+    options.MaxConcurrentExecutions = 4;
+    options.ExecutionTimeout = TimeSpan.FromMinutes(30);
+    options.ExecutionLeaseDuration = TimeSpan.FromMinutes(5);
+});
+```
+
+No in-memory store, permissive executor or default human-authority validator is registered. Missing host adapters fail dependency resolution. The durable store must provide atomic cross-instance claims and expected-version transitions. Its generic transition operation must reject direct transitions to `AwaitingAuthority` and `Completed`, and every generic transition out of `ReconciliationRequired`. Rejected QA evidence must be persisted atomically with `ReworkRequired`. Only dedicated QA and human disposition operations may advance those barriers.
+
+Every task carries all six mandatory QA gates from A3. Each gate requires evidence from a registered QA Lead profile. Once all gates have accepted evidence, the task enters `AwaitingAuthority`. Completion requires a separate, host-validated human QA Authority decision. QA agent output cannot substitute for human disposition, and A2 action approval evidence is not task disposition evidence.
+
+An expired lease before invocation may be released safely. A timeout, process loss or exception after invocation is treated as `OutcomeUnknown`; the Runtime never automatically retries an uncertain side effect. Reconciliation requires a host-validated evidence record and a dedicated atomic store operation: `SafeToRetry` returns to `Ready`, `ExecutionCompleted` advances to `AwaitingQa` (not `Completed`), and `ExecutionFailed` advances to `Failed`. The mandatory QA and human QA Authority barriers remain in force. See [Deterministic Task Orchestration](../../../docs/architecture/deterministic-task-orchestration.md), [Task Orchestration Security](../../../docs/security/task-orchestration-security.md), and the [architecture diagrams](../../../docs/diagrams/README.md). The [Task Orchestration Test Matrix](../../../docs/testing/task-orchestration-test-matrix.md) distinguishes Runtime unit coverage from the provider-backed conformance tests required of each durable store adapter.
 
 ## Fail-closed defaults
 
-- A revocable authority is rejected by the default revocation validator. Register a validator backed by the host's revocation store to enable revocable authorities.
-- Approval-required actions are rejected by the default approval validator until AddArchenaHumanApproval and its host adapters are configured.
-- The default audit sink uses structured application logging. Production systems must register a durable sink appropriate to their audit and retention requirements.
+- A revocable authority is rejected by the default revocation validator until a host-backed validator is registered.
+- Approval-required actions are rejected by the default approval validator until human approval and its host adapters are configured.
+- The default audit sink uses structured application logging; production systems must register a durable sink appropriate to audit and retention requirements.
 - Failure to record the authorization event prevents action invocation.
-
-## Approval lifecycle
-
-The Runtime owns the lifecycle contracts and policy. The host owns the durable IApprovalRequestStore and trusted IApprovalAuthorityResolver implementation.
-
-- Pending requests can be approved or rejected only by an authorized human other than the requester.
-- Only the requester can cancel a pending request.
-- Pending and approved requests expire.
-- Approval evidence binds to the exact action request and authority context.
-- Approved evidence is consumed with an atomic version-checked transition before invocation.
-- Replayed, expired, mismatched or already-consumed evidence is denied.
-
-The store must implement atomic create-or-get and compare-and-set transitions, preserve decision records, and survive process restart. See [Human Approval Lifecycle](../../../docs/architecture/human-approval-lifecycle.md) and [Human Approval Security Model](../../../docs/security/human-approval-lifecycle.md).
-
-## Execution sequence
-
-1. Validate the request and action governance metadata.
-2. Resolve trusted execution identity.
-3. Validate actor/token binding and token validity window.
-4. Validate revocation status.
-5. Evaluate the MCP profile and mandatory capability authorization.
-6. If approval is required, create or retrieve a pending request when evidence is absent.
-7. When evidence is supplied, recompute the request fingerprint and atomically consume the approved decision.
-8. Record authorization before invocation.
-9. Invoke the action once.
-10. Record the outcome and return a typed result.
-
-No implicit retry is performed after an action may have produced a side effect.
-
-## Scope boundary
-
-A1 established the mandatory execution gate. A2 adds the provider-neutral human approval lifecycle and durable-store contract. The host remains responsible for database schema, transaction isolation, encryption, retention, backup, access control and operational monitoring. Agent profiles, structured task contracts and deterministic multi-agent workflow state machines remain separate checkpoints.
+- Task execution requires explicit host-owned durable storage, specialist execution and human authority validation adapters.

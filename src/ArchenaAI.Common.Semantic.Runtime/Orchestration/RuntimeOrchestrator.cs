@@ -1,10 +1,28 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+using ArchenaAI.Common.Semantic.Kernel.Tasks;
+using ArchenaAI.Common.Semantic.Runtime.State;
 
-namespace ArchenaAI.Common.Semantic.Runtime.Orchestration
+namespace ArchenaAI.Common.Semantic.Runtime.Orchestration;
+
+/// <summary>Submits immutable task contracts to the durable Runtime lifecycle.</summary>
+public sealed class RuntimeOrchestrator(ITaskExecutionStore store, TimeProvider timeProvider)
 {
-    internal class RuntimeOrchestrator
+    public async ValueTask<TaskExecutionSnapshot> SubmitAsync(
+        StructuredTaskContract contract,
+        CancellationToken cancellationToken)
     {
+        ArgumentNullException.ThrowIfNull(contract);
+        var now = timeProvider.GetUtcNow();
+        var initial = new TaskExecutionSnapshot
+        {
+            TaskId = contract.Id,
+            ContractVersion = contract.Version,
+            CorrelationId = contract.CorrelationId,
+            Contract = contract,
+            Status = TaskExecutionStatus.Submitted,
+            Version = 0,
+            CreatedAt = now,
+            UpdatedAt = now
+        };
+        return await store.CreateAsync(initial, cancellationToken).ConfigureAwait(false);
     }
 }
