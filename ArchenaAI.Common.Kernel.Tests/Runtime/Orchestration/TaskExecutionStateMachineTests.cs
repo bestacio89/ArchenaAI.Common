@@ -30,12 +30,11 @@ public sealed class TaskExecutionStateMachineTests
         TaskExecutionStateMachine.CanTransition(current, target).Should().BeFalse();
     }
 
+    public static IEnumerable<object[]> AllTaskExecutionStatuses =>
+        Enum.GetValues<TaskExecutionStatus>().Select(status => new object[] { status });
+
     [Theory]
-    [InlineData(TaskExecutionStatus.Ready)]
-    [InlineData(TaskExecutionStatus.Completed)]
-    [InlineData(TaskExecutionStatus.Failed)]
-    [InlineData(TaskExecutionStatus.Cancelled)]
-    [InlineData(TaskExecutionStatus.AwaitingQa)]
+    [MemberData(nameof(AllTaskExecutionStatuses))]
     public void CanTransition_ShouldRejectEveryGenericTransitionOutOfReconciliationRequired(TaskExecutionStatus target)
     {
         TaskExecutionStateMachine.CanTransition(TaskExecutionStatus.ReconciliationRequired, target)
