@@ -13,6 +13,7 @@ The Semantic Runtime is the integration and execution boundary between the Kerne
 - Emit structured authorization and execution audit events.
 - Coordinate approval requests, human decisions, typed evidence and atomic single-use consumption.
 - Coordinate durable task lifecycle, deterministic scheduling, specialist execution and mandatory QA barriers.
+- Assemble deterministic, provenance-aware context packages from authenticated host-provided sources.
 
 ## Dependency direction
 
@@ -23,6 +24,20 @@ MCP Governance  ─────┘
 ```
 
 Kernel remains independent of MCP. Runtime references both projects and implements `IActionExecutionGateway`.
+
+## Context intelligence
+
+Register context assembly with:
+
+```csharp
+services.AddArchenaContextIntelligence();
+services.AddScoped<IContextSource, ProjectContextSource>();
+services.AddScoped<IContextSource, TaskContextSource>();
+```
+
+The host owns authenticated source adapters and must enforce access control before retrieval. Each returned item must carry the exact project, repository, task, agent-profile and source-revision scope from the request. Runtime rejects mismatches. Sources are invoked sequentially in stable identifier order, and candidates are ranked, deduplicated and bounded deterministically.
+
+The default `ConservativeContextTokenEstimator` is a provider-neutral estimate, not an exact tokenizer. Register an `IContextTokenEstimator` implementation for the selected provider when exact token accounting is available. Mandatory context that cannot fit causes assembly to fail; optional items are excluded with explicit selection reasons. See [Context Intelligence](../../../docs/architecture/context-intelligence.md) and [Context Intelligence Security](../../../docs/security/context-intelligence-security.md).
 
 ## Governed action registration
 
