@@ -21,6 +21,7 @@ public sealed class TaskOutcomeReconciliationServiceTests
         {
             Version = 12,
             Status = expectedStatus,
+            ReconciliationEvidence = evidence,
             FailureCode = outcome == TaskReconciliationOutcome.ExecutionFailed ? "RECONCILED_EXECUTION_FAILURE" : null
         };
         var store = new Mock<ITaskExecutionStore>(MockBehavior.Strict);
@@ -36,6 +37,7 @@ public sealed class TaskOutcomeReconciliationServiceTests
 
         result.Should().Be(reconciled);
         result!.Status.Should().Be(expectedStatus);
+        result.ReconciliationEvidence.Should().Be(evidence);
         validator.VerifyAll();
         store.VerifyAll();
     }
