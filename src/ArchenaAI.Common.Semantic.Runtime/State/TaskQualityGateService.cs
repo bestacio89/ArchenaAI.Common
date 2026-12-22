@@ -31,17 +31,15 @@ public sealed class TaskQualityGateService(
             throw new InvalidOperationException("A mandatory QA gate already has recorded evidence.");
         if (!evidence.Accepted)
         {
-            var rework = await store.TryTransitionAsync(new TaskExecutionTransition(taskId, expectedVersion,
+            return await store.TryTransitionAsync(new TaskExecutionTransition(taskId, expectedVersion,
                 TaskExecutionStatus.ReworkRequired, timeProvider.GetUtcNow(), FailureCode: "QA_REWORK_REQUIRED",
                 FailureReason: $"QA Lead rejected gate {evidence.Gate}."), cancellationToken).ConfigureAwait(false);
-            return rework;
         }
         var updated = await store.TryRecordQaEvidenceAsync(taskId, expectedVersion, evidence, cancellationToken).ConfigureAwait(false);
         if (updated is null) return null;
         var requiredGates = snapshot.Contract.QualityRequirements.Select(x => x.Gate).ToHashSet();
         if (requiredGates.SetEquals(updated.QaEvidence.Select(x => x.Gate)))
-            return await store.TryTransitionAsync(new TaskExecutionTransition(taskId, updated.Version,
-                TaskExecutionStatus.AwaitingAuthority, timeProvider.GetUtcNow()), cancellationToken).ConfigureAwait(false);
+            return await store.TryCompleteQaAsync(taskId, updated.Version, timeProvider.GetUtcNow(), cancellationToken).ConfigureAwait(false);
         return updated;
     }
 

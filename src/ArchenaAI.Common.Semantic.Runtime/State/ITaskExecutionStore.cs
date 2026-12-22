@@ -13,12 +13,15 @@ public interface ITaskExecutionStore
     /// <summary>
     /// Applies an expected-version internal lifecycle transition. Implementations MUST reject direct
     /// transitions to AwaitingAuthority and Completed; those states are reachable only through the
-    /// dedicated QA evidence and human disposition operations below.
+    /// dedicated QA completion and human disposition operations below.
     /// </summary>
     ValueTask<TaskExecutionSnapshot?> TryTransitionAsync(TaskExecutionTransition transition, CancellationToken cancellationToken);
 
     /// <summary>Atomically appends one immutable QA gate evidence item and increments the snapshot version.</summary>
     ValueTask<TaskExecutionSnapshot?> TryRecordQaEvidenceAsync(string taskId, long expectedVersion, TaskQualityGateEvidence evidence, CancellationToken cancellationToken);
+
+    /// <summary>Atomically enters AwaitingAuthority only when all six mandatory gates have accepted evidence.</summary>
+    ValueTask<TaskExecutionSnapshot?> TryCompleteQaAsync(string taskId, long expectedVersion, DateTimeOffset occurredAt, CancellationToken cancellationToken);
 
     /// <summary>
     /// Atomically stores a validated human QA Authority decision and moves to Completed or ReworkRequired.
