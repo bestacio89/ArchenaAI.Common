@@ -15,13 +15,18 @@ public sealed class TaskOutcomeReconciliationServiceTests
         TaskExecutionStatus expectedStatus)
     {
         var now = DateTimeOffset.Parse("2026-12-22T10:00:00Z");
-        var snapshot = Snapshot();
+        var previousEvidence = Evidence(TaskReconciliationOutcome.ExecutionFailed) with
+        {
+            ReconciliationId = "reconciliation-prior",
+            ReconciledAt = DateTimeOffset.Parse("2026-12-22T09:30:00Z")
+        };
+        var snapshot = Snapshot() with { ReconciliationHistory = [previousEvidence] };
         var evidence = Evidence(outcome);
         var reconciled = snapshot with
         {
             Version = 12,
             Status = expectedStatus,
-            ReconciliationHistory = [evidence],
+            ReconciliationHistory = [.. snapshot.ReconciliationHistory, evidence],
             FailureCode = outcome == TaskReconciliationOutcome.ExecutionFailed ? "RECONCILED_EXECUTION_FAILURE" : null
         };
         var store = new Mock<ITaskExecutionStore>(MockBehavior.Strict);
@@ -37,7 +42,9 @@ public sealed class TaskOutcomeReconciliationServiceTests
 
         result.Should().Be(reconciled);
         result!.Status.Should().Be(expectedStatus);
-        result.ReconciliationHistory.Should().ContainSingle().Which.Should().Be(evidence);
+        result.ReconciliationHistory.Should().HaveCount(2);
+        result.ReconciliationHistory.Should().Contain(previousEvidence);
+        result.ReconciliationHistory.Should().Contain(evidence);
         validator.VerifyAll();
         store.VerifyAll();
     }
