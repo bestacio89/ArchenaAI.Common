@@ -22,6 +22,6 @@ stateDiagram-v2
     CancelRequested --> Cancelled: executor acknowledges cancellation
     CancelRequested --> OutcomeUnknown: outcome cannot be established
     OutcomeUnknown --> ReconciliationRequired
-    ReconciliationRequired --> Ready: explicitly proven safe to retry
-    ReconciliationRequired --> Completed: reconciled as completed
-    ReconciliationRequired --> Failed: reconciled as failed
+    ReconciliationRequired --> Ready: validated evidence proves safe to retry
+    ReconciliationRequired --> AwaitingQa: validated evidence proves execution completed
+    ReconciliationRequired --> Failed: validated evidence proves execution failed
