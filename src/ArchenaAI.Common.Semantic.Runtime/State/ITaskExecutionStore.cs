@@ -7,7 +7,13 @@ namespace ArchenaAI.Common.Semantic.Runtime.State;
 public interface ITaskExecutionStore
 {
     ValueTask<TaskExecutionSnapshot?> GetAsync(string taskId, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Atomically creates the task, verifies dependency references and cycles, and selects Blocked
+    /// or Ready based on persisted prerequisite completion. Missing dependencies and cycles are rejected.
+    /// </summary>
     ValueTask<TaskExecutionSnapshot> CreateAsync(TaskExecutionSnapshot initialSnapshot, CancellationToken cancellationToken);
+
     ValueTask<TaskExecutionLease?> TryClaimAsync(string taskId, string owner, DateTimeOffset now, TimeSpan leaseDuration, CancellationToken cancellationToken);
 
     /// <summary>
@@ -17,18 +23,9 @@ public interface ITaskExecutionStore
     /// </summary>
     ValueTask<TaskExecutionSnapshot?> TryTransitionAsync(TaskExecutionTransition transition, CancellationToken cancellationToken);
 
-    /// <summary>Atomically appends one immutable QA gate evidence item and increments the snapshot version.</summary>
     ValueTask<TaskExecutionSnapshot?> TryRecordQaEvidenceAsync(string taskId, long expectedVersion, TaskQualityGateEvidence evidence, CancellationToken cancellationToken);
-
-    /// <summary>Atomically enters AwaitingAuthority only when all six mandatory gates have accepted evidence.</summary>
     ValueTask<TaskExecutionSnapshot?> TryCompleteQaAsync(string taskId, long expectedVersion, DateTimeOffset occurredAt, CancellationToken cancellationToken);
-
-    /// <summary>
-    /// Atomically stores a validated human QA Authority decision and moves to Completed or ReworkRequired.
-    /// Implementations must reject a second disposition and require evidence for all six mandatory gates.
-    /// </summary>
     ValueTask<TaskExecutionSnapshot?> TryApplyHumanDispositionAsync(string taskId, long expectedVersion, TaskAuthorityDecisionEvidence decision, CancellationToken cancellationToken);
-
     ValueTask<TaskExecutionSnapshot?> TryMarkOutcomeUnknownAsync(string taskId, string leaseId, long expectedVersion, DateTimeOffset occurredAt, CancellationToken cancellationToken);
     ValueTask<IReadOnlyList<TaskExecutionSnapshot>> GetSchedulableAsync(int maximumCount, CancellationToken cancellationToken);
 }

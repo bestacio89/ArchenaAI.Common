@@ -12,9 +12,7 @@ public sealed class ExecutionEngine(
     TaskExecutionOptions options,
     TimeProvider timeProvider)
 {
-    public async ValueTask<TaskExecutionSnapshot?> ExecuteAsync(
-        TaskExecutionLease lease,
-        CancellationToken cancellationToken)
+    public async ValueTask<TaskExecutionSnapshot?> ExecuteAsync(TaskExecutionLease lease, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(lease);
         options.Validate();
@@ -31,11 +29,9 @@ public sealed class ExecutionEngine(
         if (running.Contract.AssignedAgentProfileId is null)
             return await FailBeforeInvocationAsync(running, lease, "PROFILE_NOT_ASSIGNED",
                 "The task contract has no assigned specialist profile.", cancellationToken).ConfigureAwait(false);
-
         if (!profiles.TryGet(running.Contract.AssignedAgentProfileId, out var profile) || profile is null)
             return await FailBeforeInvocationAsync(running, lease, "PROFILE_NOT_FOUND",
                 "The assigned specialist profile is not registered.", cancellationToken).ConfigureAwait(false);
-
         if (profile.Role != running.Contract.ResponsibleRole)
             return await FailBeforeInvocationAsync(running, lease, "PROFILE_ROLE_MISMATCH",
                 "The assigned specialist profile does not match the task responsible role.", cancellationToken).ConfigureAwait(false);
@@ -47,21 +43,21 @@ public sealed class ExecutionEngine(
             var result = await executor.ExecuteAsync(running.Contract, profile, timeout.Token).ConfigureAwait(false);
             if (result is null)
                 return await MarkUnknownAsync(running, lease, "EXECUTOR_RETURNED_NULL",
-                    "The executor returned no outcome.", cancellationToken).ConfigureAwait(false);
-
+                    "The executor returned no outcome.", CancellationToken.None).ConfigureAwait(false);
             if (result.SideEffectsMayHaveOccurred && !result.Succeeded)
                 return await MarkUnknownAsync(running, lease, result.FailureCode ?? "EXECUTION_OUTCOME_UNKNOWN",
-                    result.FailureReason ?? "Execution failed after a possible side effect.", cancellationToken).ConfigureAwait(false);
+                    result.FailureReason ?? "Execution failed after a possible side effect.", CancellationToken.None).ConfigureAwait(false);
 
             var target = result.Succeeded ? TaskExecutionStatus.AwaitingQa : TaskExecutionStatus.Failed;
             return await store.TryTransitionAsync(new TaskExecutionTransition(
                 running.TaskId, running.Version, target, timeProvider.GetUtcNow(), lease.LeaseId,
-                result.FailureCode, result.FailureReason), cancellationToken).ConfigureAwait(false);
+                result.FailureCode, result.FailureReason, result.OutputReference), CancellationToken.None).ConfigureAwait(false);
         }
-        catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+        catch (OperationCanceledException)
         {
-            return await MarkUnknownAsync(running, lease, "EXECUTION_TIMEOUT",
-                "The execution timeout elapsed; side effects cannot be assumed absent.", CancellationToken.None).ConfigureAwait(false);
+            return await MarkUnknownAsync(running, lease, "EXECUTION_CANCELLED_OR_TIMED_OUT",
+                "Execution stopped after invocation began; the side-effect outcome requires reconciliation.",
+                CancellationToken.None).ConfigureAwait(false);
         }
         catch (Exception exception)
         {

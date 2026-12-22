@@ -8,4 +8,5 @@ public sealed record TaskExecutionTransition(
     DateTimeOffset OccurredAt,
     string? LeaseId = null,
     string? FailureCode = null,
-    string? FailureReason = null);
+    string? FailureReason = null,
+    string? OutputReference = null);

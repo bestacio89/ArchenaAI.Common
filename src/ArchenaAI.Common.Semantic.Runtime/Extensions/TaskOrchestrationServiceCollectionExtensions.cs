@@ -1,3 +1,4 @@
+using ArchenaAI.Common.Semantic.Kernel.Agents.Contracts;
 using ArchenaAI.Common.Semantic.Runtime.Execution;
 using ArchenaAI.Common.Semantic.Runtime.Orchestration;
 using ArchenaAI.Common.Semantic.Runtime.Scheduling;
@@ -20,6 +21,7 @@ public static class TaskOrchestrationServiceCollectionExtensions
         options.Validate();
         services.TryAddSingleton(options);
         services.TryAddSingleton<TimeProvider>(TimeProvider.System);
+        services.TryAddSingleton<AgentProfileRegistry>();
         services.TryAddScoped<RuntimeOrchestrator>();
         services.TryAddScoped<RuntimeScheduler>();
         services.TryAddScoped<ExecutionEngine>();
