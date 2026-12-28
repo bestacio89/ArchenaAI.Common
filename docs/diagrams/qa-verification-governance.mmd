@@ -28,7 +28,6 @@ flowchart TB
     end
 
     HQA["Human QA Authority"]
-    A2["A2 — Request-bound Human Approval"]
     HBA["Human Product Owner / clinical authority"]
     HARCH["Human Software Architect"]
 
@@ -49,11 +48,18 @@ flowchart TB
     FAIL --> CI
     DONE --> PM
     CI -->|"halt promotion / configured PR step"| PIPE
-    HQA -->|"binding QA disposition request"| A2
-    A2 -->|"validated human decision"| A4
+    HQA -->|"binding human QA disposition"| A4
     HBA -. "business / clinical decisions" .-> BA
     HARCH -. "binding architecture decisions" .-> SPEC
     QA -. "recommendation only" .-> HQA
 
-    NOTE["Events notify; A4 durable state is authoritative. Events cannot approve, authorize, or transition tasks. QA never calls agents directly."]
+    subgraph ACTIONS["Separate governed side-effect path"]
+        A1["A1 — Governed Action Gateway"]
+        A2["A2 — Request-bound Human Approval"]
+        ACTION["Authorized side-effect worker"]
+        A1 -->|"approval required by action policy"| A2
+        A2 -->|"single-use approved request"| ACTION
+    end
+
+    NOTE["Human QA disposition is an A4 lifecycle decision. A2 is separate request-bound approval for governed actions. Events notify; A4 state is authoritative; QA never calls agents directly."]
     NOTE -.-> BUS

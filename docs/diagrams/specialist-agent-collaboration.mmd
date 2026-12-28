@@ -79,7 +79,7 @@ flowchart TB
     A2 -->|"approved request"| WORKER["Authorized Git/PR Worker"]
     WORKER -->|"execution result / evidence"| RT
     RT -->|"validated and persisted outcome"| A4
-    HQA -. "binding QA disposition" .-> QA
+    HQA -->|"binding human QA disposition through A4"| A4
     HARCH -. "binding architecture direction" .-> ARCH
     HBA -. "binding business intent" .-> BA
     HPM -. "binding project prioritization" .-> PM
