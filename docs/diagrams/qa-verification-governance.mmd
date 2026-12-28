@@ -15,8 +15,7 @@ flowchart TB
     end
 
     subgraph EVENTS["Typed asynchronous event boundary — proposed integration"]
-        BUS["Kafka / event adapter
-Typed, versioned event payloads"]
+        BUS["Kafka / event adapter — typed, versioned event payloads"]
         CLAR["ClarificationRequest"]
         FAIL["VerificationFailed"]
         DONE["VerificationCompleted"]
@@ -29,6 +28,7 @@ Typed, versioned event payloads"]
     end
 
     HQA["Human QA Authority"]
+    A2["A2 — Request-bound Human Approval"]
     HBA["Human Product Owner / clinical authority"]
     HARCH["Human Software Architect"]
 
@@ -49,7 +49,8 @@ Typed, versioned event payloads"]
     FAIL --> CI
     DONE --> PM
     CI -->|"halt promotion / configured PR step"| PIPE
-    HQA -->|"binding QA disposition via A2/A4"| A4
+    HQA -->|"binding QA disposition request"| A2
+    A2 -->|"validated human decision"| A4
     HBA -. "business / clinical decisions" .-> BA
     HARCH -. "binding architecture decisions" .-> SPEC
     QA -. "recommendation only" .-> HQA
