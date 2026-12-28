@@ -37,7 +37,7 @@ services.AddScoped<IContextSource, TaskContextSource>();
 
 The host owns authenticated source adapters and must enforce access control before retrieval. Each returned item must carry the exact project, repository, task, agent-profile and source-revision scope from the request. Runtime rejects mismatches. Sources are invoked sequentially in stable identifier order, and candidates are ranked, deduplicated and bounded deterministically.
 
-The default `ConservativeContextTokenEstimator` is a provider-neutral estimate, not an exact tokenizer. Register an `IContextTokenEstimator` implementation for the selected provider when exact token accounting is available. Mandatory context that cannot fit causes assembly to fail; optional items are excluded with explicit selection reasons. See [Context Intelligence](../../../docs/architecture/context-intelligence.md) and [Context Intelligence Security](../../../docs/security/context-intelligence-security.md).
+The default `ConservativeContextTokenEstimator` is a provider-neutral estimate, not an exact tokenizer. Register an `IContextTokenEstimator` implementation for the selected provider when exact token accounting is available. Mandatory context that cannot fit causes assembly to fail; optional items are excluded with explicit selection reasons. See [Context Intelligence](../../docs/architecture/context-intelligence.md) and [Context Intelligence Security](../../docs/security/context-intelligence-security.md).
 
 ## Governed action registration
 
@@ -59,7 +59,7 @@ services.AddScoped<IApprovalAuthorityResolver, HostApprovalAuthorityResolver>();
 services.AddArchenaHumanApproval();
 ```
 
-The store must implement atomic create-or-get and compare-and-set transitions, preserve decision records, and survive process restart. No in-memory production fallback exists. See [Human Approval Lifecycle](../../../docs/architecture/human-approval-lifecycle.md) and [Human Approval Security Model](../../../docs/security/human-approval-lifecycle.md).
+The store must implement atomic create-or-get and compare-and-set transitions, preserve decision records, and survive process restart. No in-memory production fallback exists. See [Human Approval Lifecycle](../../docs/architecture/human-approval-lifecycle.md) and [Human Approval Security Model](../../docs/security/human-approval-lifecycle.md).
 
 ## Deterministic task orchestration
 
@@ -82,7 +82,7 @@ No in-memory store, permissive executor or default human-authority validator is 
 
 Every task carries all six mandatory QA gates from A3. Each gate requires evidence from a registered QA Lead profile. Once all gates have accepted evidence, the task enters `AwaitingAuthority`. Completion requires a separate, host-validated human QA Authority decision. QA agent output cannot substitute for human disposition, and A2 action approval evidence is not task disposition evidence.
 
-An expired lease before invocation may be released safely. A timeout, process loss or exception after invocation is treated as `OutcomeUnknown`; the Runtime never automatically retries an uncertain side effect. Reconciliation requires a host-validated evidence record and a dedicated atomic store operation: `SafeToRetry` returns to `Ready`, `ExecutionCompleted` advances to `AwaitingQa` (not `Completed`), and `ExecutionFailed` advances to `Failed`. The mandatory QA and human QA Authority barriers remain in force. See [Deterministic Task Orchestration](../../../docs/architecture/deterministic-task-orchestration.md), [Task Orchestration Security](../../../docs/security/task-orchestration-security.md), and the [architecture diagrams](../../../docs/diagrams/README.md). The [Task Orchestration Test Matrix](../../../docs/testing/task-orchestration-test-matrix.md) distinguishes Runtime unit coverage from the provider-backed conformance tests required of each durable store adapter.
+An expired lease before invocation may be released safely. A timeout, process loss or exception after invocation is treated as `OutcomeUnknown`; the Runtime never automatically retries an uncertain side effect. Reconciliation requires a host-validated evidence record and a dedicated atomic store operation: `SafeToRetry` returns to `Ready`, `ExecutionCompleted` advances to `AwaitingQa` (not `Completed`), and `ExecutionFailed` advances to `Failed`. The mandatory QA and human QA Authority barriers remain in force. See [Deterministic Task Orchestration](../../docs/architecture/deterministic-task-orchestration.md), [Task Orchestration Security](../../docs/security/task-orchestration-security.md), and the [architecture diagrams](../../docs/diagrams/README.md). The [Task Orchestration Test Matrix](../../docs/testing/task-orchestration-test-matrix.md) distinguishes Runtime unit coverage from the provider-backed conformance tests required of each durable store adapter.
 
 ## Fail-closed defaults
 

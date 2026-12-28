@@ -1,13 +1,34 @@
 flowchart TB
-    BA["Business Analyst<br/>Requirements, business rules and acceptance"]
-    ARCH["Software Architect<br/>System boundaries, ADRs and technical direction"]
-    DBA["DBA<br/>Schema, integrity, transactions, migrations and recovery"]
-    BE["Backend Developer<br/>Server behaviour, APIs and persistence integration"]
-    FE["Frontend Developer<br/>UX/UI, accessibility and client implementation"]
-    FS["Fullstack Developer<br/>Bounded cross-layer feature slices"]
-    AI["AI Engineer<br/>Providers, prompts, context and evaluation"]
-    DEVOPS["DevOps Engineer<br/>CI/CD, infrastructure and delivery safety"]
-    QA["QA Lead<br/>Independent read-only review and lifecycle evidence"]
+    subgraph A6["A6 — Specialist Definition Catalog"]
+        BA["Business Analyst"]
+        QA["QA Lead"]
+        ARCH["Software Architect"]
+        DBA["DBA"]
+        BE["Backend Developer"]
+        FE["Frontend Developer"]
+        FS["Fullstack Developer"]
+        AI["AI Engineer"]
+        DEVOPS["DevOps Engineer"]
+        PM["Project Manager"]
+    end
+
+    A3["A3 — Immutable, MCP-independent StructuredTaskContract"]
+    RT["Governed Semantic Runtime"]
+    A4["A4 — Deterministic Task Orchestration and QA Lifecycle"]
+    STORE[("Durable A4 task / QA evidence store")]
+    BUS["Typed Event Bus / State Notifications — Kafka adapter when configured"]
+    A5["A5 — Bounded Context Assembly"]
+    A3 -->|"typed task contract"| A4
+    A5 -->|"scoped context package"| BA
+    A5 --> QA
+    A5 --> PM
+    A4 <-->|"task state, QA state and evidence references"| PM
+    A4 <--> STORE
+    RT -->|"validated, persisted state notifications; typed contracts"| BUS
+    BUS -->|"task / QA state events"| PM
+    QA -->|"VerificationResult recommendation (proposed typed contract)"| RT
+    RT -->|"validated verification evidence and lifecycle command"| A4
+    QA -->|"ClarificationRequest / VerificationFailed proposals"| RT
 
     BA -->|"approved requirements and rules"| ARCH
     ARCH -->|"approved design boundaries"| DBA
@@ -24,32 +45,46 @@ flowchart TB
     AI <-->|"application integration and model contracts"| BE
     DBA <-->|"provisioning, migration and recovery"| DEVOPS
 
-    QA -. "mandatory at every lifecycle gate; read-only" .-> BA
-    QA -. "mandatory at every lifecycle gate; read-only" .-> ARCH
-    QA -. "mandatory at every lifecycle gate; read-only" .-> DBA
-    QA -. "mandatory at every lifecycle gate; read-only" .-> BE
-    QA -. "mandatory at every lifecycle gate; read-only" .-> FE
-    QA -. "mandatory at every lifecycle gate; read-only" .-> FS
-    QA -. "mandatory at every lifecycle gate; read-only" .-> AI
-    QA -. "mandatory at every lifecycle gate; read-only" .-> DEVOPS
+    QA -. "mandatory at every A3/A4 lifecycle gate; read-only" .-> BA
+    QA -. "mandatory at every A3/A4 lifecycle gate; read-only" .-> ARCH
+    QA -. "mandatory at every A3/A4 lifecycle gate; read-only" .-> DBA
+    QA -. "mandatory at every A3/A4 lifecycle gate; read-only" .-> BE
+    QA -. "mandatory at every A3/A4 lifecycle gate; read-only" .-> FE
+    QA -. "mandatory at every A3/A4 lifecycle gate; read-only" .-> FS
+    QA -. "mandatory at every A3/A4 lifecycle gate; read-only" .-> AI
+    QA -. "mandatory at every A3/A4 lifecycle gate; read-only" .-> DEVOPS
+    QA -. "independent QA evidence; never official human disposition" .-> PM
 
-    HUMAN["Human authorities<br/>Business/Product Owner · Software Architect · QA Authority · Project Manager"]
-    HUMAN -. "binding business / architecture / project decisions" .-> BA
-    HUMAN -. "binding architecture decisions" .-> ARCH
-    HUMAN -. "binding QA disposition" .-> QA
+    subgraph HUMANS["Human counterparts and authorities"]
+        HBA["Human Business Analyst / Product Owner"]
+        HQA["Human QA Lead / QA Authority"]
+        HARCH["Human Software Architect"]
+        HDBA["Human DBA"]
+        HENG["Human Engineering Specialists"]
+        HPM["Human Project Manager / TPM"]
+    end
+    HBA -.-> BA
+    HQA -.-> QA
+    HARCH -.-> ARCH
+    HDBA -.-> DBA
+    HENG -.-> BE
+    HENG -.-> FE
+    HENG -.-> FS
+    HENG -.-> AI
+    HENG -.-> DEVOPS
+    HPM <-->|"coordination accountability"| PM
 
-    RUNTIME["Runtime enforcement<br/>A1 governed execution · A2 human approval · A4 task lifecycle"]
-    HUMAN --> RUNTIME
-    RUNTIME --> BA
-    RUNTIME --> ARCH
-    RUNTIME --> DBA
-    RUNTIME --> BE
-    RUNTIME --> FE
-    RUNTIME --> FS
-    RUNTIME --> AI
-    RUNTIME --> DEVOPS
-    RUNTIME --> QA
+    PM -->|"typed action intent only"| A1["A1 — Governed Action Gateway"]
+    A1 -->|"mandatory request-bound approval for PM Git/PR intents"| A2["A2 — Durable Human Approval"]
+    A2 -->|"approved request"| WORKER["Authorized Git/PR Worker"]
+    WORKER -->|"ExecutionResult — typed, versioned event (proposed)"| BUS
+    BUS -->|"transport delivery; Runtime validates provenance"| RT
+    RT -->|"validated and persisted outcome"| A4
+    HQA -->|"binding human QA disposition through A4"| A4
+    HARCH -. "binding architecture direction" .-> ARCH
+    HBA -. "binding business intent" .-> BA
+    HPM -. "binding project prioritization" .-> PM
 
-    NOTE["Markdown defines role behaviour only.<br/>Host binds providers and tools; Runtime enforces permissions and approvals."]
-    NOTE -.-> QA
-    NOTE -.-> RUNTIME
+    NOTE["Event bus is transport/notification only; A4 durable state is authoritative. Typed contracts only. Agent Markdown describes behaviour; Runtime enforces authority. PM never pushes or merges directly."]
+    NOTE -.-> A1
+    NOTE -.-> PM

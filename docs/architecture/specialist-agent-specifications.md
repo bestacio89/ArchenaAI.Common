@@ -4,7 +4,7 @@
 
 This document defines the initial ArchenaAI specialist catalogue and the operating contract shared by its Markdown agent specifications. It is the bridge between A3's typed Kernel profiles and concrete specialist instructions.
 
-The initial catalogue contains nine profiles:
+The A6 Specialist Definition Catalog contains ten profiles:
 
 | Profile | Kernel role | Primary ownership |
 |---|---|---|
@@ -17,16 +17,25 @@ The initial catalogue contains nine profiles:
 | Fullstack Developer | `FullstackDeveloper` | Approved cross-layer feature delivery |
 | AI Engineer | `AiEngineer` | Model integration, prompts, context and AI evaluation |
 | DevOps Engineer | `DevOpsEngineer` | CI/CD, infrastructure automation and delivery safety |
+| Project Manager | `TechnicalProjectManager` | Cross-specialist coordination, dependencies, milestones and evidence-backed delivery readiness |
 
-There is no standalone Project Manager agent in this catalogue. The existing `TechnicalProjectManager` enum member remains available to the Kernel contract model, but A6 does not create a corresponding Markdown specialist profile. Human project-management authority remains represented separately by `HumanAuthorityRole.ProjectManager`.
+Project Manager is a first-class A6 specialist profile using the existing `TechnicalProjectManager` role. It coordinates peers; it is not a parallel orchestration subsystem and does not supersede the human Project Manager / TPM. Human project-management authority remains represented separately by `HumanAuthorityRole.ProjectManager`.
 
-SRE, Data Engineer, Compliance Specialist and Documentation Specialist remain available as future or task-specific role extensions; they are not part of this initial nine-profile set.
+SRE, Data Engineer, Compliance Specialist and Documentation Specialist remain available as future or task-specific role extensions; they are not part of this initial ten-profile set.
 
 ## Relationship to A3
 
-Each Markdown specification maps to one existing `AgentRole`. DBA is the sole additive role-contract change in this checkpoint: `DatabaseAdministrator` is added explicitly rather than overloading `BackendDeveloper` or `DataEngineer`.
+Each Markdown specification maps to one existing `AgentRole`. The Project Manager uses the existing `TechnicalProjectManager` member; no enum renumbering or new role value is introduced. DBA remains the explicit `DatabaseAdministrator` role rather than overloading `BackendDeveloper` or `DataEngineer`.
 
 The Markdown files are behavioural instructions and collaboration contracts. They do not replace `AgentProfile`, `StructuredTaskContract`, Runtime state or host registration. The host must register the typed profile and map its role, responsibilities, boundaries, collaborators and deliverable types consistently with the corresponding Markdown specification.
+
+## A3 and A4 contract spine
+
+A3 provides immutable, MCP-independent `StructuredTaskContract` records and typed specialist roles. These contracts define objective, ownership, deliverables, dependencies, constraints, acceptance criteria, QA requirements and human authority requirements. A3 is the contract spine feeding A4 deterministic task orchestration and QA lifecycle; agent Markdown does not replace or mutate those records. A4 persisted task/QA state is authoritative for coordination. No loose `SemanticMessage` string payload may substitute for an A3 task contract or A4 lifecycle state.
+
+## Human counterpart model
+
+Every A6 specialist has a named human counterpart accountable for that professional domain. AI agents provide analysis, proposals, implementation support and evidence; they do not replace human professional accountability. The Project Manager coordinates specialist peers and escalates to the correct human counterpart. It does not become their superior or override their decisions.
 
 ## Shared operating rules
 
@@ -40,6 +49,7 @@ The Markdown files are behavioural instructions and collaboration contracts. The
 8. Agents must surface uncertainty, conflicting instructions, missing inputs and unsupported assumptions instead of guessing.
 9. Agents report only validation that actually ran and preserve evidence references for build, test, analysis and review results.
 10. No real personal data is used in tests, fixtures or logs. Secrets are obtained through approved host/CI secret mechanisms and are never printed.
+11. QA Lead and Project Manager operate only on the bounded, provenance-aware A5 context package supplied for the task. Missing context triggers a scoped Runtime context request; agents must not initiate unbounded repository scans or invent unavailable files.
 
 ## Specialist boundaries
 
@@ -55,8 +65,8 @@ Frontend owns UX/UI and frontend implementation within approved journeys. Fullst
 ### AI and execution governance
 AI Engineer owns model-backed engineering and evaluation. It cannot authorize model-proposed actions or treat prompt instructions as security enforcement. Runtime remains authoritative.
 
-### Delivery
-DevOps owns CI/CD, infrastructure automation and deployment safety. Database correctness remains with DBA; operational reliability may later warrant an SRE profile.
+### Delivery and project coordination
+DevOps owns CI/CD, infrastructure automation and deployment safety. Database correctness remains with DBA; operational reliability may later warrant an SRE profile. Project Manager coordinates A4 state, specialist dependencies, milestones and consolidated evidence, but does not override specialist or human authority.
 
 ## Collaboration and handoff
 
@@ -85,26 +95,34 @@ No specialist can:
 
 ## Registration and conformance
 
-The host should register nine typed `AgentProfile` instances whose IDs and metadata correspond to these files. The Markdown files are not automatically executable and must not be treated as a source of runtime permissions.
+The host should register ten typed `AgentProfile` instances whose IDs and metadata correspond to these files. The Markdown files are not automatically executable and must not be treated as a source of runtime permissions.
 
 Profile conformance should verify:
 - exactly one stable ID and one role mapping per profile;
 - non-empty mission, responsibilities and boundaries;
 - required collaborators and deliverable types;
 - mandatory QA participation;
-- no Project Manager agent profile;
+- Project Manager maps to the existing `TechnicalProjectManager` role and remains a peer coordinator;
 - DBA is distinct from Backend Developer and Data Engineer;
 - no profile metadata is interpreted as an authorization grant.
 
-The A6 tests validate the additive DBA role contract. Host-side Markdown loading, typed profile registration and provider/tool binding remain integration responsibilities for a later host integration checkpoint.
+The A6 tests validate the additive DBA role contract. A7.1 adds the Runtime Markdown catalog loader, which validates document identity, role, required structure, completeness and one-to-one binding to host-registered typed profiles. The host still owns authenticated specification retrieval, explicit typed profile registration and provider/tool binding.
 
 ## Operational profile requirements
 
-The nine specialist files are operational instructions for an agent host, not merely role summaries. Each profile defines invocation conditions, an ordered role-specific operating procedure, a review checklist, stop/escalation conditions, a concrete output contract, QA participation, a handoff contract and the human authority boundary. Procedures are specific to the responsibility; a common section structure does not imply identical tools or permissions.
+The ten specialist files are operational instructions for an agent host, not merely role summaries. Each profile defines invocation conditions, an ordered role-specific operating procedure, a review checklist, stop/escalation conditions, a concrete output contract, QA participation, a handoff contract and the human authority boundary. Procedures are specific to the responsibility; a common section structure does not imply identical tools or permissions.
 
-### QA Lead review contract
+### QA Lead verification contract
 
-QA Lead is the independent read-only reviewer for every task and pull request. It inspects the exact diff against the supplied target branch and approved specification artefacts. Its PR output is a findings table with stable REV-01 identifiers, blocking/major/minor severity, file:line, finding, proof and remediation, followed by exactly one verdict: PR OK or PR blocked with blocking IDs. It never edits files, commits, pushes, merges, deploys or approves its own work.
+QA Lead is the independent read-only verifier for every task and pull request. It performs zero-rubber-stamping review against the exact diff, approved A3 task contract, approved specifications and exact repository revision. It traces applicable Business Analyst risk indicators through acceptance criteria, risk-prioritized verification activities and provenance-aware evidence. Clinical safety risks are explicitly traced when applicable; the same domain-neutral model supports financial, regulatory, privacy and operational risks.
+
+Each completed evaluation produces one explicit recommendation: `Passed`, `Failed`, `ConditionallyApproved` or `Blocked`. The proposed immutable, versioned `VerificationResult` semantic contract includes task/correlation identity, gate, repository revision, acceptance criteria, risk references, evidence references, structured findings, verdict, residual risks, remediation references and verifier identity. This is a documented future contract requirement, not an implemented A7.1 DTO.
+
+The verdict is not an A4 state or human approval. Runtime validates and persists evidence through A4; human QA Authority retains binding disposition. Failed verification routes to rework; missing evidence remains blocked; conditional approval requires explicit human disposition and documented remediation. Jira is not mandatory; remediation references are provider-neutral.
+
+QA does not call agents directly. Clarification and verification notifications use proposed typed, versioned events (`ClarificationRequest`, `VerificationFailed`, `VerificationCompleted`) mediated by Runtime. Kafka may be a transport adapter, but events are not lifecycle truth and cannot replace A3 records, mutate A4 state or authorize actions. Safety-critical failure events are published only after Runtime validates and persists evidence; a host CI/CD governance adapter consumes authoritative state to halt configured deployment/PR progression.
+
+QA never edits files, commits, pushes, merges, deploys or approves its own work. QA and Project Manager operate only within the A5 `ContextPackage` assembled for the exact task/profile/repository revision. They may request scoped additional context through Runtime but cannot broaden retrieval themselves.
 
 The QA Markdown instruction is not enforcement. The host must bind the QA execution identity to read-only tools and Runtime must reject write or side-effecting actions for that identity. Tests of the Markdown contract cannot prove host binding or Runtime enforcement.
 
@@ -119,5 +137,6 @@ The QA Markdown instruction is not enforcement. The host must bind the QA execut
 - Fullstack Developer: justified cross-layer scope, end-to-end contracts, specialist handoffs and integrated evidence.
 - AI Engineer: provider capability evidence, untrusted model output, bounded context, evaluation and deterministic Runtime validation.
 - DevOps Engineer: reproducible pipelines, supply-chain controls, approval gates, deployment verification and tested recovery.
+- Project Manager: A3/A4-backed coordination, dependency and milestone tracking, authority-aware escalation and evidence-backed PR readiness; Git/PR operations are proposals only.
 
 The operational procedure, review checklist, stop conditions and output contract in each profile are the source of detailed role behaviour. This document defines shared governance and boundaries.

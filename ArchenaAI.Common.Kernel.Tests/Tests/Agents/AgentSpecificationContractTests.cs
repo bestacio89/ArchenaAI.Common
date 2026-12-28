@@ -16,7 +16,8 @@ public sealed class AgentSpecificationContractTests
             ["frontend-developer.md"] = "FrontendDeveloper",
             ["fullstack-developer.md"] = "FullstackDeveloper",
             ["ai-engineer.md"] = "AiEngineer",
-            ["devops-engineer.md"] = "DevOpsEngineer"
+            ["devops-engineer.md"] = "DevOpsEngineer",
+            ["project-manager.md"] = "TechnicalProjectManager"
         };
 
     private static readonly string[] RequiredSections =
@@ -37,7 +38,7 @@ public sealed class AgentSpecificationContractTests
     ];
 
     [Fact]
-    public void AgentSpecifications_ContainExactlyTheNineApprovedProfiles()
+    public void AgentSpecifications_ContainExactlyTheTenApprovedProfiles()
     {
         GetSpecificationFiles()
             .Select(Path.GetFileName)
@@ -94,12 +95,35 @@ public sealed class AgentSpecificationContractTests
     }
 
     [Fact]
-    public void SpecialistCatalogue_DoesNotIntroduceAProjectManagerAgent()
+    public void ProjectManager_IsAFirstClassSpecialistAndCannotExecuteGitOperationsDirectly()
     {
-        GetSpecificationFiles()
-            .Select(Path.GetFileName)
-            .Should()
-            .NotContain("project-manager.md");
+        var content = ReadSpecification("project-manager.md");
+        content.Should().Contain("A3 StructuredTaskContract");
+        content.Should().Contain("A4 lifecycle state");
+        content.Should().Contain("A1");
+        content.Should().Contain("A2");
+        content.Should().Contain("never push, merge, rebase");
+        content.Should().Contain("Human QA Authority");
+        content.Should().Contain("## Bounded context requirement");
+        content.Should().Contain("A5 ContextPackage");
+    }
+
+    [Fact]
+    public void QaLead_RequiresBoundedA5Context()
+    {
+        var content = ReadSpecification("qa-lead.md");
+        content.Should().Contain("## Bounded context requirement");
+        content.Should().Contain("A5 ContextPackage");
+        content.Should().Contain("scoped A5 context refresh");
+    }
+
+    [Theory]
+    [MemberData(nameof(AgentSpecificationFiles))]
+    public void EverySpecialist_DeclaresAHumanCounterpart(string fileName, string expectedRole)
+    {
+        var content = ReadSpecification(fileName);
+        content.Should().Contain("## Human counterpart and accountability");
+        Regex.IsMatch(content, $@"(?m)^role: {Regex.Escape(expectedRole)}$").Should().BeTrue();
     }
 
     [Fact]
