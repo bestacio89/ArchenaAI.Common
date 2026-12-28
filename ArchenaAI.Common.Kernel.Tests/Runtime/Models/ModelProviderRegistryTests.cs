@@ -93,6 +93,10 @@ public sealed class ModelProviderRegistryTests
 
     private sealed class RegisteredModelProviderAdapter : IModelProviderAdapter
     {
+        public RegisteredModelProviderAdapter()
+        {
+        }
+
         public string ProviderId => "test-provider";
 
         public ValueTask<ModelProviderCapabilities> GetCapabilitiesAsync(

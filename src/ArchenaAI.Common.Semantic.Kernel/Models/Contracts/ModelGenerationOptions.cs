@@ -28,7 +28,7 @@ public sealed record ModelGenerationOptions
             throw new ArgumentOutOfRangeException(nameof(topP));
         }
 
-        if (jsonSchema is { ValueKind: not JsonValueKind.Object })
+        if (jsonSchema.HasValue && jsonSchema.Value.ValueKind != JsonValueKind.Object)
         {
             throw new ArgumentException("Structured output schema must be a JSON object.", nameof(jsonSchema));
         }
