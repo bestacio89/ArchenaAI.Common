@@ -16,6 +16,9 @@ Mermaid source diagrams are maintained with the architecture and security docume
 - [Task execution lifecycle](task-execution-lifecycle.mmd): durable states, QA barriers, human QA Authority disposition and uncertain-outcome reconciliation.
 - [Task execution sequence](task-execution-sequence.mmd): submission, atomic scheduling claim, specialist execution and governed action invocation.
 
+## Model provider integration
+- [Model provider integration](model-provider-integration.mmd): shows explicit provider resolution, provider-specific SDK isolation, normalized model I/O and the untrusted tool-proposal boundary.
+
 ## Context intelligence
 - [Context assembly](context-intelligence.mmd): scoped retrieval, validation, deterministic ranking, deduplication and budget enforcement.
 

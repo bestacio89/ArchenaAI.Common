@@ -39,6 +39,23 @@ The host owns authenticated source adapters and must enforce access control befo
 
 The default `ConservativeContextTokenEstimator` is a provider-neutral estimate, not an exact tokenizer. Register an `IContextTokenEstimator` implementation for the selected provider when exact token accounting is available. Mandatory context that cannot fit causes assembly to fail; optional items are excluded with explicit selection reasons. See [Context Intelligence](../../docs/architecture/context-intelligence.md) and [Context Intelligence Security](../../docs/security/context-intelligence-security.md).
 
+## Model provider registry (A7.2)
+
+Register the explicit provider adapter registry with:
+
+```csharp
+services.AddArchenaModelProviders();
+services.AddArchenaModelProvider<HostOpenAiModelProviderAdapter>();
+services.AddArchenaModelProvider<HostAnthropicModelProviderAdapter>();
+services.AddArchenaModelProvider<HostGoogleModelProviderAdapter>();
+```
+
+The adapter types in this example are host/provider-specific implementations; A7.2 supplies the provider-neutral interface and registry. The registry rejects duplicate provider IDs and resolves only an explicitly requested provider. It does not select a default or silently fall back.
+
+Provider adapters should live in separate assemblies and reference the corresponding official vendor SDK. Kernel and the shared Runtime registry must not reference vendor SDK types. Each adapter reports capabilities for the exact model target and maps native responses into normalized Kernel contracts. Tool calls remain proposals; they do not bypass A1/A2.
+
+See [Model Provider Integration](../../docs/architecture/model-provider-integration.md) and [Model Provider Security Boundary](../../docs/security/model-provider-boundary.md).
+
 ## Governed action registration
 
 ```csharp
