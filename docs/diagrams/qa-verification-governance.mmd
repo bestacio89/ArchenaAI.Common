@@ -19,10 +19,12 @@ flowchart TB
         CLAR["ClarificationRequest"]
         FAIL["VerificationFailed"]
         DONE["VerificationCompleted"]
+        EXECRESULT["ExecutionResult — typed worker result (proposed)"]
     end
 
     subgraph HOST["Host-owned consumers"]
         PM["Project Manager"]
+        WORKER["Execution Environment Adapter (future worker plane)"]
         CI["CI/CD governance adapter"]
         PIPE["Deployment / PR workflow gate"]
     end
@@ -43,6 +45,8 @@ flowchart TB
     BUS --> CLAR
     BUS --> FAIL
     BUS --> DONE
+    WORKER -->|"typed result event"| EXECRESULT
+    EXECRESULT -->|"untrusted transport payload"| VALIDATE
     CLAR -->|"scoped clarification routing"| PM
     CLAR --> BA
     FAIL --> CI

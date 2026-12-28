@@ -77,7 +77,8 @@ flowchart TB
     PM -->|"typed action intent only"| A1["A1 — Governed Action Gateway"]
     A1 -->|"mandatory request-bound approval for PM Git/PR intents"| A2["A2 — Durable Human Approval"]
     A2 -->|"approved request"| WORKER["Authorized Git/PR Worker"]
-    WORKER -->|"execution result / evidence"| RT
+    WORKER -->|"ExecutionResult — typed, versioned event (proposed)"| BUS
+    BUS -->|"transport delivery; Runtime validates provenance"| RT
     RT -->|"validated and persisted outcome"| A4
     HQA -->|"binding human QA disposition through A4"| A4
     HARCH -. "binding architecture direction" .-> ARCH

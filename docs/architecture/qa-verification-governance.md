@@ -67,10 +67,11 @@ QA does not call other agents directly. It submits typed clarification requests 
 - `ClarificationRequest`: task and correlation identity, ambiguous requirement/risk reference, missing context/evidence, requested clarification and intended authority/recipient.
 - `VerificationFailed`: task identity, verification ID, exact repository revision, safety-critical finding references and persisted evidence reference.
 - `VerificationCompleted`: verification identity, exact revision, verdict and durable evidence reference.
+- `ExecutionResult`: a separate worker-plane result/evidence event, with task and assignment identity, worker identity, execution status, source revision, correlation identity and evidence references. This proposed event is not a QA verdict and cannot transition A4 directly.
 
 These are proposed contracts for a later integration checkpoint. Do not reintroduce loose `SemanticMessage` polymorphism or arbitrary string payloads as substitutes for A3 task contracts or typed verification records. Kafka, if selected/configured as the transport, carries typed, versioned event payloads; it does not own task state, approval or authorization.
 
-Runtime validates and persists evidence before publishing events. Event consumers resolve authoritative A4 state and evidence. Delivery may be duplicated or reordered; consumers must be idempotent and reject stale revisions. The event bus is notification/transport infrastructure, not a second lifecycle store.
+Runtime validates and persists evidence before publishing events. For the future execution plane, worker results may return as typed `ExecutionResult` events through the event adapter; they are untrusted transport input until Runtime validates worker identity, assignment binding, correlation, revision and evidence before persisting the outcome through A4. A worker result never returns through A1, and the event bus cannot invoke or authorize an action. Event consumers resolve authoritative A4 state and evidence. Delivery may be duplicated or reordered; consumers must be idempotent and reject stale revisions. The event bus is notification/transport infrastructure, not a second lifecycle store.
 
 ## Safety-critical failure and CI/CD governance
 
@@ -112,6 +113,7 @@ When the proposed contracts and adapters are implemented, their test matrix must
 - All four verdict values and invalid/contradictory verdict/evidence combinations.
 - Immutable result identity, schema versioning and serialization compatibility.
 - Duplicate/out-of-order event delivery and idempotent consumers.
+- Worker result identity, assignment binding, replay rejection and exact revision correlation.
 - Event publication only after durable A4 evidence persistence.
 - Safety-critical failure halts the configured deployment/PR workflow.
 - Missing/stale state fails closed; arbitrary event payloads cannot alter lifecycle.
