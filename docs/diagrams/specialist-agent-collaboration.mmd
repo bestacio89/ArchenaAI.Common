@@ -66,7 +66,7 @@ flowchart TB
     HPM <-->|"coordination accountability"| PM
 
     PM -->|"typed action intent only"| A1["A1 — Governed Action Gateway"]
-    A1 -->|"approval required when policy says so"| A2["A2 — Request-bound Human Approval"]
+    A1 -->|"mandatory request-bound approval for PM Git/PR intents"| A2["A2 — Durable Human Approval"]
     A2 -->|"approved request"| WORKER["Authorized Git/PR Worker"]
     WORKER -->|"result/evidence returns to Runtime, then A4"| A4
     HQA -. "binding QA disposition" .-> QA

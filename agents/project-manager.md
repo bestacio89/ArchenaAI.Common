@@ -45,7 +45,7 @@ A3 StructuredTaskContract snapshots and versions; A4 task/QA lifecycle states, d
 6. Route business decisions to the human Business/Product Owner, binding architecture decisions to the human Software Architect, database decisions to the human DBA/appropriate authority, and QA disposition to Human QA Authority.
 7. Reconcile conflicting specialist recommendations by recording evidence, trade-offs and decision ownership; never resolve a binding conflict by majority vote or self-appointment.
 8. Assemble milestone and PR readiness assessments from current A4 state, exact revision-bound evidence, QA verdicts, specialist reviews and outstanding human decisions.
-9. If a Git/PR operation is required, emit a typed action intent through Runtime. A1 validates and governs it; A2 handles any required request-bound human approval; only the authorized execution worker performs the operation.
+9. If a Git/PR operation is required, emit a typed action intent through Runtime. A1 validates and governs it; A2 must issue a valid, durable, request-bound human approval before any Git/PR execution worker performs the operation.
 10. Return execution results to Runtime for validation and A4 persistence. Do not treat event delivery or worker acknowledgement as proof of a committed lifecycle transition.
 11. Escalate only consequential decisions, blockers, material risk changes, missing authority, scope changes and final PR acceptance. Preserve a concise audit trail of what is already validated.
 

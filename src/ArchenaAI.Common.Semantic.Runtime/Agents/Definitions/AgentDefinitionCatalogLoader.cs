@@ -41,13 +41,29 @@ public sealed class AgentDefinitionCatalogLoader
             }
         }
 
+        cancellationToken.ThrowIfCancellationRequested();
         var sourceDocuments = await source.LoadAsync(cancellationToken).ConfigureAwait(false);
         cancellationToken.ThrowIfCancellationRequested();
         ArgumentNullException.ThrowIfNull(sourceDocuments);
 
-        var definitions = new List<AgentDefinition>(sourceDocuments.Count);
+        if (sourceDocuments.Any(document => document is null))
+        {
+            throw new InvalidOperationException("The specification source returned a null document.");
+        }
+
+        var orderedDocuments = sourceDocuments.OrderBy(x => x.SourceId, StringComparer.Ordinal).ToArray();
+        var sourceIds = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var document in orderedDocuments)
+        {
+            if (string.IsNullOrWhiteSpace(document.SourceId) || !sourceIds.Add(document.SourceId))
+            {
+                throw new InvalidOperationException("Specification source identifiers must be non-empty and unique.");
+            }
+        }
+
+        var definitions = new List<AgentDefinition>(orderedDocuments.Length);
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        foreach (var sourceDocument in sourceDocuments.OrderBy(x => x.SourceId, StringComparer.Ordinal))
+        foreach (var sourceDocument in orderedDocuments)
         {
             cancellationToken.ThrowIfCancellationRequested();
             ArgumentNullException.ThrowIfNull(sourceDocument);
