@@ -21,7 +21,7 @@ The A6 Specialist Definition Catalog contains ten profiles:
 
 Project Manager is a first-class A6 specialist profile using the existing `TechnicalProjectManager` role. It coordinates peers; it is not a parallel orchestration subsystem and does not supersede the human Project Manager / TPM. Human project-management authority remains represented separately by `HumanAuthorityRole.ProjectManager`.
 
-SRE, Data Engineer, Compliance Specialist and Documentation Specialist remain available as future or task-specific role extensions; they are not part of this initial nine-profile set.
+SRE, Data Engineer, Compliance Specialist and Documentation Specialist remain available as future or task-specific role extensions; they are not part of this initial ten-profile set.
 
 ## Relationship to A3
 
@@ -95,28 +95,34 @@ No specialist can:
 
 ## Registration and conformance
 
-The host should register nine typed `AgentProfile` instances whose IDs and metadata correspond to these files. The Markdown files are not automatically executable and must not be treated as a source of runtime permissions.
+The host should register ten typed `AgentProfile` instances whose IDs and metadata correspond to these files. The Markdown files are not automatically executable and must not be treated as a source of runtime permissions.
 
 Profile conformance should verify:
 - exactly one stable ID and one role mapping per profile;
 - non-empty mission, responsibilities and boundaries;
 - required collaborators and deliverable types;
 - mandatory QA participation;
-- no Project Manager agent profile;
+- Project Manager maps to the existing `TechnicalProjectManager` role and remains a peer coordinator;
 - DBA is distinct from Backend Developer and Data Engineer;
 - no profile metadata is interpreted as an authorization grant.
 
-The A6 tests validate the additive DBA role contract. Host-side Markdown loading, typed profile registration and provider/tool binding remain integration responsibilities for a later host integration checkpoint.
+The A6 tests validate the additive DBA role contract. A7.1 adds the Runtime Markdown catalog loader, which validates document identity, role, required structure, completeness and one-to-one binding to host-registered typed profiles. The host still owns authenticated specification retrieval, explicit typed profile registration and provider/tool binding.
 
 ## Operational profile requirements
 
-The nine specialist files are operational instructions for an agent host, not merely role summaries. Each profile defines invocation conditions, an ordered role-specific operating procedure, a review checklist, stop/escalation conditions, a concrete output contract, QA participation, a handoff contract and the human authority boundary. Procedures are specific to the responsibility; a common section structure does not imply identical tools or permissions.
+The ten specialist files are operational instructions for an agent host, not merely role summaries. Each profile defines invocation conditions, an ordered role-specific operating procedure, a review checklist, stop/escalation conditions, a concrete output contract, QA participation, a handoff contract and the human authority boundary. Procedures are specific to the responsibility; a common section structure does not imply identical tools or permissions.
 
-### QA Lead review contract
+### QA Lead verification contract
 
-QA Lead is the independent read-only reviewer for every task and pull request. It inspects the exact diff against the supplied target branch and approved specification artefacts. Its PR output is a findings table with stable REV-01 identifiers, blocking/major/minor severity, file:line, finding, proof and remediation, followed by exactly one verdict: PR OK or PR blocked with blocking IDs. It never edits files, commits, pushes, merges, deploys or approves its own work.
+QA Lead is the independent read-only verifier for every task and pull request. It performs zero-rubber-stamping review against the exact diff, approved A3 task contract, approved specifications and exact repository revision. It traces applicable Business Analyst risk indicators through acceptance criteria, risk-prioritized verification activities and provenance-aware evidence. Clinical safety risks are explicitly traced when applicable; the same domain-neutral model supports financial, regulatory, privacy and operational risks.
 
-QA and Project Manager must operate within the A5 `ContextPackage` assembled for the exact task/profile/repository revision. They may request scoped additional context through Runtime but cannot broaden retrieval themselves.
+Each completed evaluation produces one explicit recommendation: `Passed`, `Failed`, `ConditionallyApproved` or `Blocked`. The proposed immutable, versioned `VerificationResult` semantic contract includes task/correlation identity, gate, repository revision, acceptance criteria, risk references, evidence references, structured findings, verdict, residual risks, remediation references and verifier identity. This is a documented future contract requirement, not an implemented A7.1 DTO.
+
+The verdict is not an A4 state or human approval. Runtime validates and persists evidence through A4; human QA Authority retains binding disposition. Failed verification routes to rework; missing evidence remains blocked; conditional approval requires explicit human disposition and documented remediation. Jira is not mandatory; remediation references are provider-neutral.
+
+QA does not call agents directly. Clarification and verification notifications use proposed typed, versioned events (`ClarificationRequest`, `VerificationFailed`, `VerificationCompleted`) mediated by Runtime. Kafka may be a transport adapter, but events are not lifecycle truth and cannot replace A3 records, mutate A4 state or authorize actions. Safety-critical failure events are published only after Runtime validates and persists evidence; a host CI/CD governance adapter consumes authoritative state to halt configured deployment/PR progression.
+
+QA never edits files, commits, pushes, merges, deploys or approves its own work. QA and Project Manager operate only within the A5 `ContextPackage` assembled for the exact task/profile/repository revision. They may request scoped additional context through Runtime but cannot broaden retrieval themselves.
 
 The QA Markdown instruction is not enforcement. The host must bind the QA execution identity to read-only tools and Runtime must reject write or side-effecting actions for that identity. Tests of the Markdown contract cannot prove host binding or Runtime enforcement.
 
