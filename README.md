@@ -97,6 +97,14 @@ services.AddScoped<IContextSource, TaskContextSource>();
 
 The host owns source authentication and authorization. Context source adapters must enforce access control before retrieval and return items carrying the exact requested project, repository, task, agent and revision scope.
 
+## Model provider integration (A7.2)
+
+A7.2 adds provider-neutral model request/response contracts, explicit model capability requirements, streaming events and a Runtime provider registry. The registry resolves only the configured provider and never falls back to another vendor. Model tool calls are untrusted proposals; all managed side effects remain behind A1 and A2.
+
+Concrete provider adapters are isolated assemblies using the official vendor SDKs: `OpenAI`, `Anthropic` and `Google.GenAI`. Those SDK dependencies do not enter Kernel or the shared Runtime registry. The legacy `ILLMConnector` remains compatible and is not silently redirected.
+
+See [Model Provider Integration](docs/architecture/model-provider-integration.md), [Model Provider Security Boundary](docs/security/model-provider-boundary.md) and [the provider integration diagram](docs/diagrams/model-provider-integration.mmd).
+
 ## Documentation
 - [Governed action execution architecture](docs/architecture/governed-action-execution.md)
 - [Human approval lifecycle](docs/architecture/human-approval-lifecycle.md)

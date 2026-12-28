@@ -26,6 +26,14 @@ The Markdown files provide operational specialist contracts: invocation criteria
 
 See [Agent Profile Model](../../docs/architecture/agent-profile-model.md), [Structured Task Contracts](../../docs/architecture/structured-task-contracts.md) and [Agent Authority Boundaries](../../docs/security/agent-authority-boundaries.md).
 
+## Model provider contracts (A7.2)
+
+The Kernel defines immutable, provider-neutral model targets, conversation messages, generation options, tool definitions, model requests/responses, usage, finish reasons, streaming updates and capability requirements. `IModelProviderAdapter` is the only provider-facing contract. Tool calls returned by a provider are untrusted proposals and never execute in Kernel.
+
+No vendor SDK, provider credential, HTTP client or provider-specific DTO is referenced by Kernel. Official SDK dependencies belong in separate provider adapter assemblies. The legacy `ILLMConnector` remains available for existing consumers and is not implicitly migrated.
+
+See [Model Provider Integration](../../docs/architecture/model-provider-integration.md) and [Model Provider Security Boundary](../../docs/security/model-provider-boundary.md).
+
 ## Action execution boundary
 The LLM action planner parses an action proposal and submits an ActionExecutionRequest to IActionExecutionGateway. It never resolves an IAction or invokes an action itself.
 

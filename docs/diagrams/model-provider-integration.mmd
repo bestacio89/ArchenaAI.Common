@@ -1,0 +1,29 @@
+flowchart TD
+    Host[Host configuration]
+    Registry[Runtime provider registry]
+    Adapter[Provider-specific adapter]
+    SDK[Official vendor SDK]
+    Provider[External model provider]
+    Kernel[Kernel model contracts]
+    Response[Normalized response and tool proposals]
+    Governance[A1 governed action gateway]
+    Lifecycle[A4 task lifecycle]
+
+    Host -->|explicit provider and model| Registry
+    Registry -->|exact provider ID| Adapter
+    Kernel -->|immutable ModelRequest| Adapter
+    Adapter --> SDK
+    SDK <--> Provider
+    Provider --> SDK
+    SDK --> Adapter
+    Adapter -->|ModelResponse or stream updates| Response
+    Response -->|untrusted proposal only| Kernel
+    Response -.->|later Runtime validation only| Governance
+    Governance --> Lifecycle
+
+    classDef boundary fill:#e8f1fb,stroke:#376a9b,color:#172b4d
+    classDef external fill:#fff2df,stroke:#a66a1f,color:#4d3214
+    classDef governance fill:#e7f4e8,stroke:#4d8052,color:#1f3d23
+    class Host,Registry,Adapter,Kernel,Response boundary
+    class SDK,Provider external
+    class Governance,Lifecycle governance
