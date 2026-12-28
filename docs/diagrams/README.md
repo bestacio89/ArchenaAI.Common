@@ -3,6 +3,7 @@
 Mermaid source diagrams are maintained with the architecture and security documentation. They are reviewable governance artifacts, not executable policy.
 
 ## Agent and task contracts
+- [QA verification governance](qa-verification-governance.mmd): shows risk-to-verification traceability, the proposed typed VerificationResult and event contracts, A4 durable state authority, human QA disposition and host CI/CD escalation boundaries.
 - [Agent profiles and structured task contracts](agent-profile-and-task-contracts.mmd): separates Kernel descriptive contracts from Runtime enforcement.
 - [Human authority and agent responsibility](human-authority-and-agent-responsibility.mmd): distinguishes human decision ownership from AI specialist responsibilities.
 - [Specialist agent collaboration](specialist-agent-collaboration.mmd): shows the ten A6 specialist profiles, the A3-to-A4 contract spine, human counterparts and governed PM Git/PR proposal path, operational handoffs, DBA/Backend boundary, QA read-only review, mandatory lifecycle participation and human authority boundary.

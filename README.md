@@ -22,13 +22,14 @@ A6 defines ten specialist specifications in `agents/`: Business Analyst, QA Lead
 - Project Manager is a first-class A6 peer specialist using the existing `TechnicalProjectManager` role. It coordinates A4 task/QA state and evidence but does not override specialist ownership or human authority.
 - Frontend owns UX/UI implementation within approved product journeys.
 - Fullstack is reserved for genuinely cross-layer tasks and does not bypass specialist boundaries.
-- QA Lead participates throughout all six mandatory lifecycle gates, operates as an independent read-only reviewer, and reports evidence-backed findings with deterministic PR verdicts.
+- QA Lead participates throughout all six mandatory lifecycle gates, independently traces requirements and domain risks to revision-bound verification evidence, and emits one of four explicit recommendations: Passed, Failed, ConditionallyApproved or Blocked.
+- QA verification uses a proposed typed VerificationResult and typed asynchronous event contracts. Runtime/A4 remains authoritative; human QA Authority retains binding disposition. The proposed DTO, Kafka event adapter and CI/CD governance adapter are documented future integration work, not claimed as implemented.
 - Every AI specialist has an accountable human counterpart. QA Lead and Project Manager operate only within the bounded A5 context assembled for the exact task and revision.
 - Project Manager emits typed Git/PR action intents through A1; A2 handles required human approval before an authorized worker executes. The agent never pushes or merges directly.
 - Every specialist specification includes invocation conditions, an ordered operating procedure, a role-specific review checklist, stop/escalation conditions, output and handoff contracts, and explicit human authority boundaries.
 - Markdown specifications describe behaviour; they do not grant capabilities, authority, approval or tool permissions.
 
-See [Specialist Agent Specifications](docs/architecture/specialist-agent-specifications.md), [Agent Profile Model](docs/architecture/agent-profile-model.md) and [the collaboration diagram](docs/diagrams/specialist-agent-collaboration.mmd).
+See [Specialist Agent Specifications](docs/architecture/specialist-agent-specifications.md), [QA Verification Governance](docs/architecture/qa-verification-governance.md), [Agent Profile Model](docs/architecture/agent-profile-model.md), [the collaboration diagram](docs/diagrams/specialist-agent-collaboration.mmd) and [the QA verification diagram](docs/diagrams/qa-verification-governance.mmd).
 
 ## Agent and task contracts
 
@@ -101,6 +102,8 @@ The host owns source authentication and authorization. Context source adapters m
 - [Human approval lifecycle](docs/architecture/human-approval-lifecycle.md)
 - [Agent profile model](docs/architecture/agent-profile-model.md)
 - [Specialist Agent Specifications](docs/architecture/specialist-agent-specifications.md)
+- [QA Verification Governance](docs/architecture/qa-verification-governance.md)
+- [QA verification governance diagram](docs/diagrams/qa-verification-governance.mmd)
 - [Structured task contracts](docs/architecture/structured-task-contracts.md)
 - [Context Intelligence](docs/architecture/context-intelligence.md)
 - [Context Intelligence Security](docs/security/context-intelligence-security.md)

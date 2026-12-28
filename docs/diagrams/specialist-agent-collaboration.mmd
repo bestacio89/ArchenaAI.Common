@@ -14,12 +14,19 @@ flowchart TB
 
     A3["A3 — Immutable, MCP-independent StructuredTaskContract"]
     A4["A4 — Deterministic Task Orchestration and QA Lifecycle"]
+    STORE[("Durable A4 task / QA evidence store")]
+    BUS["Typed Event Bus / State Notifications\nKafka adapter when configured"]
     A5["A5 — Bounded Context Assembly"]
     A3 -->|"typed task contract"| A4
     A5 -->|"scoped context package"| BA
     A5 --> QA
     A5 --> PM
     A4 <-->|"task state, QA state and evidence references"| PM
+    A4 <--> STORE
+    A4 -->|"persisted state notifications; typed contracts"| BUS
+    BUS -->|"task / QA state events"| PM
+    QA -->|"VerificationResult recommendation (proposed typed contract)"| A4
+    QA -->|"ClarificationRequest / VerificationFailed (typed events, proposed)"| BUS
 
     BA -->|"approved requirements and rules"| ARCH
     ARCH -->|"approved design boundaries"| DBA
@@ -68,12 +75,12 @@ flowchart TB
     PM -->|"typed action intent only"| A1["A1 — Governed Action Gateway"]
     A1 -->|"mandatory request-bound approval for PM Git/PR intents"| A2["A2 — Durable Human Approval"]
     A2 -->|"approved request"| WORKER["Authorized Git/PR Worker"]
-    WORKER -->|"result/evidence returns to Runtime, then A4"| A4
+    WORKER -->|"execution result returns to Runtime; validated and persisted through A4"| A4
     HQA -. "binding QA disposition" .-> QA
     HARCH -. "binding architecture direction" .-> ARCH
     HBA -. "binding business intent" .-> BA
     HPM -. "binding project prioritization" .-> PM
 
-    NOTE["Agent Markdown describes behaviour only. Host identity, permissions and Runtime enforce authority. PM never pushes or merges directly."]
+    NOTE["Event bus is transport/notification only; A4 durable state is authoritative. Typed contracts only. Agent Markdown describes behaviour; Runtime enforces authority. PM never pushes or merges directly."]
     NOTE -.-> A1
     NOTE -.-> PM
