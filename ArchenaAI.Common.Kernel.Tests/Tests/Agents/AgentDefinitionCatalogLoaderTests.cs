@@ -113,7 +113,9 @@ public sealed class AgentDefinitionCatalogLoaderTests
         "# Specialist\n## Invocation\n## Mandate and ownership\n## You never do\n## Inputs\n" +
         "## Operating procedure\n## Review checklist\n## Stop conditions and escalation\n" +
         "## Output contract\n## QA participation\n## Collaboration and handoff\n" +
-        "## Human authority boundary\n## Completion criteria\n";
+        "## Human authority boundary\n## Human counterpart and accountability\n" +
+        (role is "QaLead" or "TechnicalProjectManager" ? "## Bounded context requirement\n" : string.Empty) +
+        "## Completion criteria\n";
 
     private sealed class TestSource(IReadOnlyList<AgentSpecificationSourceDocument> documents) : IAgentSpecificationSource
     {

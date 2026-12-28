@@ -121,7 +121,9 @@ public sealed class AgentSpecificationContractTests
     [MemberData(nameof(AgentSpecificationFiles))]
     public void EverySpecialist_DeclaresAHumanCounterpart(string fileName, string expectedRole)
     {
-        ReadSpecification(fileName).Should().Contain("## Human counterpart and accountability");
+        var content = ReadSpecification(fileName);
+        content.Should().Contain("## Human counterpart and accountability");
+        Regex.IsMatch(content, $@"(?m)^role: {Regex.Escape(expectedRole)}$").Should().BeTrue();
     }
 
     [Fact]

@@ -12,7 +12,7 @@ public sealed class AgentDefinitionCatalogLoader
         "## Inputs", "## Operating procedure", "## Review checklist",
         "## Stop conditions and escalation", "## Output contract",
         "## QA participation", "## Collaboration and handoff",
-        "## Human authority boundary", "## Completion criteria"
+        "## Human authority boundary", "## Human counterpart and accountability", "## Completion criteria"
     ];
 
     private readonly AgentDefinitionCatalogOptions _options;
@@ -185,6 +185,12 @@ public sealed class AgentDefinitionCatalogLoader
                 {
                     throw new FormatException($"Specification '{source.SourceId}' is missing required section '{section}'.");
                 }
+            }
+
+            if (role is AgentRole.QaLead or AgentRole.TechnicalProjectManager &&
+                !body.Contains("## Bounded context requirement", StringComparison.Ordinal))
+            {
+                throw new FormatException($"Specification '{source.SourceId}' must declare bounded A5 context requirements for role '{role}'.");
             }
         }
 
