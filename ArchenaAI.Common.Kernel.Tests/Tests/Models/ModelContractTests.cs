@@ -31,13 +31,14 @@ public sealed class ModelContractTests
     [Fact]
     public void ModelRequest_SnapshotsMessagesAndTools_AndRequiresToolCalling()
     {
+        using var schema = JsonDocument.Parse("""{"type":"object"}""");
         var messages = new List<ModelMessage>
         {
             new(ModelMessageRole.User, "Inspect this task.")
         };
         var tools = new List<ModelToolDefinition>
         {
-            new("read_file", "Read a file.", JsonDocument.Parse("""{"type":"object"}""").RootElement)
+            new("read_file", "Read a file.", schema.RootElement)
         };
 
         var request = new ModelRequest(
@@ -53,6 +54,63 @@ public sealed class ModelContractTests
         request.Messages.Should().ContainSingle();
         request.Tools.Should().ContainSingle();
         request.RequiredCapabilities.Should().HaveFlag(ModelProviderCapability.ToolCalling);
+    }
+
+    [Fact]
+    public void ModelRequest_InfersDeveloperAndStructuredOutputRequirements()
+    {
+        using var schema = JsonDocument.Parse("""{"type":"object"}""");
+
+        var request = new ModelRequest(
+            new ModelTarget("openai", "model-x"),
+            "correlation-1",
+            [new ModelMessage(ModelMessageRole.Developer, "Use a concise style.")],
+            new ModelGenerationOptions(512, jsonSchema: schema.RootElement));
+
+        request.RequiredCapabilities.Should().HaveFlag(ModelProviderCapability.DeveloperMessages);
+        request.RequiredCapabilities.Should().HaveFlag(ModelProviderCapability.StructuredOutput);
+        request.RequiredCapabilities.Should().HaveFlag(ModelProviderCapability.JsonSchemaOutput);
+    }
+
+    [Fact]
+    public void ModelRequest_RequiresParallelCapabilityWhenRequested()
+    {
+        using var schema = JsonDocument.Parse("""{"type":"object"}""");
+        var tools = new[]
+        {
+            new ModelToolDefinition("read_file", "Read a file.", schema.RootElement),
+            new ModelToolDefinition("search", "Search files.", schema.RootElement)
+        };
+
+        var request = new ModelRequest(
+            new ModelTarget("openai", "model-x"),
+            "correlation-1",
+            [new ModelMessage(ModelMessageRole.User, "Inspect.")],
+            new ModelGenerationOptions(512),
+            tools,
+            allowParallelToolCalls: true);
+
+        request.RequiredCapabilities.Should().HaveFlag(ModelProviderCapability.ParallelToolCalling);
+    }
+
+    [Fact]
+    public void ModelRequest_RejectsParallelCallsWithoutMultipleTools()
+    {
+        using var schema = JsonDocument.Parse("""{"type":"object"}""");
+        var tools = new[]
+        {
+            new ModelToolDefinition("read_file", "Read a file.", schema.RootElement)
+        };
+
+        var act = () => new ModelRequest(
+            new ModelTarget("openai", "model-x"),
+            "correlation-1",
+            [new ModelMessage(ModelMessageRole.User, "Inspect.")],
+            new ModelGenerationOptions(512),
+            tools,
+            allowParallelToolCalls: true);
+
+        act.Should().Throw<ArgumentException>();
     }
 
     [Fact]
@@ -127,6 +185,16 @@ public sealed class ModelContractTests
         response.ToolCalls[0].Arguments.GetProperty("path").GetString().Should().Be("README.md");
     }
 
+    [Fact]
+    public void ModelGenerationOptions_RejectsNonObjectJsonSchema()
+    {
+        using var schema = JsonDocument.Parse("""["invalid"]""");
+
+        var act = () => new ModelGenerationOptions(128, jsonSchema: schema.RootElement);
+
+        act.Should().Throw<ArgumentException>();
+    }
+
     [Theory]
     [InlineData(0)]
     [InlineData(-1)]
@@ -151,5 +219,15 @@ public sealed class ModelContractTests
         var act = () => new ModelUsage(inputTokens: -1);
 
         act.Should().Throw<ArgumentOutOfRangeException>();
+    }
+
+    [Fact]
+    public void ModelStreamUpdate_RequiresValidTypedPayload()
+    {
+        var update = ModelStreamUpdate.CreateTextDelta("delta");
+
+        update.Kind.Should().Be(ModelStreamUpdateKind.TextDelta);
+        update.TextDelta.Should().Be("delta");
+        update.ToolCall.Should().BeNull();
     }
 }

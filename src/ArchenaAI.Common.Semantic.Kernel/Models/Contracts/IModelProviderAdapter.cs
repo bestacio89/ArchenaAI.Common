@@ -15,4 +15,8 @@ public interface IModelProviderAdapter
     ValueTask<ModelResponse> GenerateAsync(
         ModelRequest request,
         CancellationToken cancellationToken);
+
+    IAsyncEnumerable<ModelStreamUpdate> StreamAsync(
+        ModelRequest request,
+        CancellationToken cancellationToken);
 }

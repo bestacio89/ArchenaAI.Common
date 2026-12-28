@@ -81,6 +81,14 @@ public sealed class ModelProviderRegistryTests
             ModelRequest request,
             CancellationToken cancellationToken) =>
             throw new NotSupportedException();
+
+        public async IAsyncEnumerable<ModelStreamUpdate> StreamAsync(
+            ModelRequest request,
+            [System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken cancellationToken)
+        {
+            await Task.CompletedTask;
+            yield break;
+        }
     }
 
     private sealed class RegisteredModelProviderAdapter : IModelProviderAdapter
@@ -96,5 +104,13 @@ public sealed class ModelProviderRegistryTests
             ModelRequest request,
             CancellationToken cancellationToken) =>
             throw new NotSupportedException();
+
+        public async IAsyncEnumerable<ModelStreamUpdate> StreamAsync(
+            ModelRequest request,
+            [System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken cancellationToken)
+        {
+            await Task.CompletedTask;
+            yield break;
+        }
     }
 }

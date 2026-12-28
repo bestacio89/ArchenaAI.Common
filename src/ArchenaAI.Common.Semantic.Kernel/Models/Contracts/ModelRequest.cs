@@ -9,6 +9,7 @@ public sealed record ModelRequest
         IEnumerable<ModelMessage> messages,
         ModelGenerationOptions generation,
         IEnumerable<ModelToolDefinition>? tools = null,
+        bool allowParallelToolCalls = false,
         ModelProviderCapability requiredCapabilities = ModelProviderCapability.None)
     {
         ArgumentNullException.ThrowIfNull(target);
@@ -34,10 +35,29 @@ public sealed record ModelRequest
             throw new ArgumentException("Tool definitions must be non-null and have unique names.", nameof(tools));
         }
 
-        if (toolSnapshot.Length > 0 &&
-            (requiredCapabilities & ModelProviderCapability.ToolCalling) == 0)
+        if (toolSnapshot.Length > 0)
         {
             requiredCapabilities |= ModelProviderCapability.ToolCalling;
+        }
+
+        if (allowParallelToolCalls)
+        {
+            if (toolSnapshot.Length < 2)
+            {
+                throw new ArgumentException("Parallel tool calls require at least two available tool definitions.", nameof(allowParallelToolCalls));
+            }
+
+            requiredCapabilities |= ModelProviderCapability.ToolCalling | ModelProviderCapability.ParallelToolCalling;
+        }
+
+        if (messageSnapshot.Any(message => message.Role == ModelMessageRole.Developer))
+        {
+            requiredCapabilities |= ModelProviderCapability.DeveloperMessages;
+        }
+
+        if (generation.JsonSchema is not null)
+        {
+            requiredCapabilities |= ModelProviderCapability.StructuredOutput | ModelProviderCapability.JsonSchemaOutput;
         }
 
         Target = target;
@@ -45,6 +65,7 @@ public sealed record ModelRequest
         Messages = Array.AsReadOnly(messageSnapshot);
         Generation = generation;
         Tools = Array.AsReadOnly(toolSnapshot);
+        AllowParallelToolCalls = allowParallelToolCalls;
         RequiredCapabilities = requiredCapabilities;
     }
 
@@ -57,6 +78,8 @@ public sealed record ModelRequest
     public ModelGenerationOptions Generation { get; }
 
     public IReadOnlyList<ModelToolDefinition> Tools { get; }
+
+    public bool AllowParallelToolCalls { get; }
 
     public ModelProviderCapability RequiredCapabilities { get; }
 

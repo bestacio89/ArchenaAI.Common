@@ -1,12 +1,15 @@
+using System.Text.Json;
+
 namespace ArchenaAI.Common.Semantic.Kernel.Models.Contracts;
 
-/// <summary>Provider-neutral generation limits and sampling options.</summary>
+/// <summary>Provider-neutral generation limits, sampling options and optional JSON schema output.</summary>
 public sealed record ModelGenerationOptions
 {
     public ModelGenerationOptions(
         int maximumOutputTokens,
         double? temperature = null,
-        double? topP = null)
+        double? topP = null,
+        JsonElement? jsonSchema = null)
     {
         if (maximumOutputTokens <= 0)
         {
@@ -25,9 +28,15 @@ public sealed record ModelGenerationOptions
             throw new ArgumentOutOfRangeException(nameof(topP));
         }
 
+        if (jsonSchema is { ValueKind: not JsonValueKind.Object })
+        {
+            throw new ArgumentException("Structured output schema must be a JSON object.", nameof(jsonSchema));
+        }
+
         MaximumOutputTokens = maximumOutputTokens;
         Temperature = temperature;
         TopP = topP;
+        JsonSchema = jsonSchema?.Clone();
     }
 
     public int MaximumOutputTokens { get; }
@@ -35,4 +44,6 @@ public sealed record ModelGenerationOptions
     public double? Temperature { get; }
 
     public double? TopP { get; }
+
+    public JsonElement? JsonSchema { get; }
 }
